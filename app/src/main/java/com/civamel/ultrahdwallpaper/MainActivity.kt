@@ -870,8 +870,8 @@ class MainActivity : Activity() {
 
     private val homeBanners = listOf(
         "Anime" to "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEicfF9-wrnVfMAuqu5VV12jVk3WSBye3dXzgdz200gzS_lZLcoUEJZO3MppRD8dPVY7CHqlEYUjDIdfMaZveUAusfb5ukrkqzsCMuubyhGt_Y3S7nU0bmXVerCBlCsCIreIxVwduQ8D3D8sUQ1yM2iZJsDJN8F3Mfjy__VcYaEVpg8BQS4MkW4wjaPubzs/s1652/slide%2001_Anime.png",
-        "Alam" to "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEi0utvpF1HPiNHC3bYVra1U9duzhFcsLqExA_AZYxDcE1BL1ymo0I37g1tPKCWla15Yw7-2MBHQlHRRH426fVWgak5MRdGd6okO4b5cP6Teg_ogltu_MMDmbHUUiDjWYSp_qRuX3SSdojy2oO_5cuX6nnspslifevR_pFax8l4vmgfZKjMdi5SDcqA0-iM/s1660/slide%2002_Alam.png",
-        "Girls" to "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjc1leve-gjB_v71ScfB0rWb3JGn3iHbrYwWn7WuwNvrp0LbwmR9O02in81wXywWdDDwg6qx4nGhQ7AoM5GtPJfh1bIQSlb-ORXejNyu8MzDKD979zklOsKbpEuCFE_dXyDzm9ZhMDlhJc2rrNREONud39xRYr_rTF8M-T2MCyyleQVFsfxKWwRmdoBuqE/s1652/03_Girls_red_garnet_1652x458(1).png",
+        "Alam" to "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEi1VfNz3Hl5TW5zIZovlhkMmblNsDpZCyr3kMBulMTjjUUJKCNMP1UvfVchxu0eTf4mjLKgGitaAazo_ykLunvJ4ltL0-c76k1CkR35qELma45ikZExjgR3MeyFfy_yRuw-WyGCyhCxl2mEMSvQ1NGOa6O5Q5XGKNdeYGRKtLMKCHwayyma0z8GRZoW2vk/s2129/Danau%20Kawah%20Zamrud%20di%20Hutan%20Tropis.png",
+        "Girls" to "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhyvi9CZGfIrX4q1GBLjJRtc4bMOcRdxU9LeTluDLJ_h8Rdh4OVzMnPy1VSL0PwMDSKU429511rwC0Vy9_lo0IGR9e0-f27ecxbFs8UAqU5Ook6qZq8MWLgch5uwE9Ca7HVSZQuu3frudzgGs1nVSm02DB_P7aoMowICcSgVadkgr1hESz4I4_8gNW11Bk/s2127/Pemandangan%20Kota%20Malam%20di%20Bawah%20Bima%20Sakti.png",
         "Game" to "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiqj70pupE3IMt4r2fD9d9o9HtE8QihXoqDTgDRJOl68jzhFtIO5fl42K0rnuXLKIKb0RU56lKVg9FWfP9VERtd4KyG9BStLVQr0ReSP1K18YphhHB4D4IXagEYCTg5YFiLWYGFEvFUgjwJq_W6uDP19W4mJ0Qk4eDHjwjFmEIt69pGdMxc-FlrPs15tPg/s1660/slide%2004_Game.png",
         "Super Hero" to "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjoXIMV9HIT7BPxBHWM__UcjcWe1eN7UgKvwVBS4ur86qwna7qhYLn3dEhjGsW4vwb8g8KDzm3PpJNH5_zXeRwJ0sRAMb4iDCFBPMH63KNCdnbYqp5ymZJ6T9vMgze2ADMIQt41uqSUNfV4WEzVRuVAdOFTZz81Qy7dxYzD5jpgBvO6sYOZerqYGDU4nbw/s1652/slide%2005_Super_Hero.png",
         "Teknologi" to "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhqecIsGGc_eZpcZliBH83O6TUf2d5Qf1coPPBV0EP2VzueIUTY8iqAbNsf61g25DAJiQ1M9W6JY4gGwmjXBacqjPbYOQyBI41ZYSDrQZGqQQOlJ368VMhcOzuzPxVP95ZtMiqejjDtRk5x_T_1qic70488Cjxz8o86F8E-8PZ96p8_-jQQtkrFwLa117c/s1660/slide%2006_Teknologi.png",
@@ -1028,11 +1028,6 @@ class MainActivity : Activity() {
                     setImageDrawable(rounded(if (darkMode) 0xff0B3D4A.toInt() else 0xffe9e9ed.toInt(), 14))
                 }
                 slide.addView(slideImage, FrameLayout.LayoutParams(-1, -1))
-                slide.addView(text(category, 15, Color.BLACK, true).apply {
-                    setPadding(dp(10), dp(5), dp(10), dp(5))
-                    background = rounded(0x99ffffff.toInt(), 8)
-                    gravity = Gravity.CENTER
-                }, FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.START).apply { setMargins(dp(8), 0, 0, dp(8)) })
                 loadHomeBanner(url, slideImage)
                 slideRow.addView(slide, LinearLayout.LayoutParams(slideWidth, dp(105)))
             }
