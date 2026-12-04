@@ -383,6 +383,12 @@ class MainActivity : Activity() {
                     val next = (current + if (dx < 0) 1 else -1).coerceIn(0, tabs.lastIndex)
                     if (next != current) {
                         selectedTab = tabs[next]
+                        if (selectedTab == "Home") {
+                            // Returning to Home must remove any popular-tag or search filter.
+                            searchQuery = ""
+                            selectedCategory = "All"
+                            preferences.edit().putString("selected_wallpaper_category", selectedCategory).apply()
+                        }
                         preferences.edit().putString("selected_wallpaper_tab", selectedTab).apply()
                         showOnlyFavorites = false
                         visibleItemLimit = 24
@@ -964,6 +970,12 @@ class MainActivity : Activity() {
                 gravity = Gravity.CENTER
                 setOnClickListener {
                     selectedTab = tab
+                    if (tab == "Home") {
+                        // Returning to Home must remove any popular-tag or search filter.
+                        searchQuery = ""
+                        selectedCategory = "All"
+                        preferences.edit().putString("selected_wallpaper_category", selectedCategory).apply()
+                    }
                     preferences.edit().putString("selected_wallpaper_tab", selectedTab).apply()
                     showOnlyFavorites = false
                     visibleItemLimit = 24
