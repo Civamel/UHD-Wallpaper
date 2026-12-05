@@ -1455,7 +1455,7 @@ class MainActivity : Activity() {
             AlertDialog.Builder(this@MainActivity)
                 .setTitle(names[index])
                 .setMessage(localized("Tags") + ": " + itemTags.getOrNull(index).orEmpty().joinToString(", ").ifBlank { "None" } +
-                    "\nType: " + (itemTypes.getOrNull(index) ?: "wallpaper"))
+                    "\n" + localized("Type") + ": " + localized(itemTypes.getOrNull(index) ?: "wallpaper"))
                 .setPositiveButton(localized("Close"), null)
                 .show()
         })
