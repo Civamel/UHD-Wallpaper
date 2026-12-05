@@ -446,7 +446,7 @@ class MainActivity : Activity() {
             return
         }
         backPressedOnce = true
-        Toast.makeText(this, "Press back again to exit", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, localized("Press back again to exit"), Toast.LENGTH_SHORT).show()
         backPressHandler.removeCallbacks(resetBackPress)
         backPressHandler.postDelayed(resetBackPress, 2000L)
     }
@@ -517,7 +517,7 @@ class MainActivity : Activity() {
                 buildHome()
             }
         } catch (_: Exception) {
-            Toast.makeText(this, "Built-in catalog failed to load", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, localized("The built-in catalog could not be read."), Toast.LENGTH_LONG).show()
         }
     }
 
@@ -2786,7 +2786,7 @@ class MainActivity : Activity() {
     private fun showDownloadedApplyOptions(file: File, title: String) {
         val choices = arrayOf("Home screen", "Lock screen", "Both").map { localized(it) }.toTypedArray()
         AlertDialog.Builder(this@MainActivity).setTitle(localized("Terapkan") + " " + title).setItems(choices) { _, which ->
-            if (Build.VERSION.SDK_INT < 24 && which != 0) { Toast.makeText(this@MainActivity, "This option requires Android 7.0 or later", Toast.LENGTH_LONG).show(); return@setItems }
+            if (Build.VERSION.SDK_INT < 24 && which != 0) { Toast.makeText(this@MainActivity, localized("This option requires Android 7.0 or later"), Toast.LENGTH_LONG).show(); return@setItems }
             val flags = when (which) { 1 -> WallpaperManager.FLAG_LOCK; 2 -> WallpaperManager.FLAG_SYSTEM or WallpaperManager.FLAG_LOCK; else -> WallpaperManager.FLAG_SYSTEM }
             Thread {
                 var bitmap: Bitmap? = null
@@ -3541,7 +3541,7 @@ class MainActivity : Activity() {
                 shardLoading = false
                 if (isFinishing || isDestroyed) return@runOnUiThread
                 if (result == null) {
-                    Toast.makeText(this, "Halaman katalog gagal dimuat. Periksa koneksi lalu coba lagi.", Toast.LENGTH_LONG).show()
+                    Toast.makeText(this, localized("Catalog page failed to load. Check your connection and try again."), Toast.LENGTH_LONG).show()
                     buildHome()
                     return@runOnUiThread
                 }
@@ -3552,7 +3552,7 @@ class MainActivity : Activity() {
                     visibleItemLimit = maxOf(visibleItemLimit, names.size)
                     buildHome()
                 } catch (_: Exception) {
-                    Toast.makeText(this, "Data halaman katalog tidak dapat disimpan.", Toast.LENGTH_LONG).show()
+                    Toast.makeText(this, localized("Catalog page data could not be saved."), Toast.LENGTH_LONG).show()
                     buildHome()
                 }
             }
