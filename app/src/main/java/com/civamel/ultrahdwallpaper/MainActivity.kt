@@ -198,7 +198,7 @@ class MainActivity : Activity() {
         "it" to mapOf("Popular Tags" to "Tag popolari","Newest" to "Più recenti","Acak" to "Casuale","Sort by" to "Ordina per","Search wallpaper" to "Cerca sfondi","Search" to "Cerca","Delete" to "Elimina","Downloads" to "Download","Recently viewed" to "Visualizzati di recente","No wallpaper history yet." to "Nessuna cronologia.","Konten belum tersedia" to "Contenuto non disponibile","Image unavailable" to "Immagine non disponibile","Home" to "Home","Wallpaper" to "Sfondi","Category" to "Categorie")
     )
     private fun localized(value: String): String {
-        if (adminUiActive) return value
+        AppTranslations.translate(value, appLanguage).takeIf { it != value }?.let { return it }
         val extras = extraTranslations[appLanguage] ?: extraTranslations[appLanguage.substringBefore("-")]
         extras?.get(value)?.let { return it }
         val langMap = translations[appLanguage] ?: translations[appLanguage.substringBefore("-")] ?: translations["en"]!!
@@ -3443,7 +3443,7 @@ class MainActivity : Activity() {
     }.also { it.layoutParams=LinearLayout.LayoutParams(dp(40),dp(40)).apply { setMargins(dp(3),0,dp(3),0) } }
     private fun artDrawable(index:Int):GradientDrawable { val a=palettes[index%palettes.size]; return GradientDrawable(GradientDrawable.Orientation.TL_BR,a).apply { cornerRadius=dp(2).toFloat() } }
     private fun rounded(color:Int,radius:Int)=GradientDrawable().apply { setColor(color); cornerRadius=dp(radius).toFloat() }
-    private fun text(s:String,size:Int,color:Int,bold:Boolean)=TextView(this@MainActivity).apply { text=if (adminUiActive) s else localized(s); textSize=size.toFloat(); setTextColor(color); if(bold) typeface=Typeface.DEFAULT_BOLD }
+    private fun text(s:String,size:Int,color:Int,bold:Boolean)=TextView(this@MainActivity).apply { text=localized(s); textSize=size.toFloat(); setTextColor(color); if(bold) typeface=Typeface.DEFAULT_BOLD }
     private fun space(h:Int)=View(this@MainActivity).apply { layoutParams=LinearLayout.LayoutParams(1,dp(h)) }
     private fun dp(v:Int)=(v*resources.displayMetrics.density).toInt()
 
