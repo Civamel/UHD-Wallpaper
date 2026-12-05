@@ -1773,6 +1773,87 @@ class MainActivity : Activity() {
 
     private fun settingsIcon(glyph: String, size: Int): View = modernIcon(glyph, size)
 
+    private fun createSettingsPromoBanner(): View {
+        val gifUrl = "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEg6Ia8hiaglZ_T1D8pMwEbKvQkFKVSO1hAZLulQ8rToLCW44iLA4ibQOuxtlu4eIsy5bvIOq7k1cpRRr0X7Xz1ldrAt4Vim1ljpcAWRZmaqIYgThidqDXIZVinj6oZ3RY2upM-gj82i_FDJQKbxSJdb8NvF5-dqtJY-bdHFlJ4GTyz1OORf3-a0tHskaPc/s1280/FlexNote_Blogger_optimized_2x.gif"
+        val playStoreUrl = ""
+        val cacheFile = File(cacheDir, "settings_promo_banner.gif")
+        val frame = FrameLayout(this@MainActivity).apply {
+            background = rounded(if (darkMode) 0xff202127.toInt() else 0xfff1f3f7.toInt(), 12)
+            clipToOutline = true
+        }
+        val gifView = object : View(this@MainActivity) {
+            private val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+            private var movie: Movie? = null
+            fun setMovie(value: Movie?) { movie = value; invalidate() }
+            override fun onDraw(canvas: Canvas) {
+                super.onDraw(canvas)
+                val current = movie ?: return
+                val scale = minOf(width.toFloat() / current.width().coerceAtLeast(1), height.toFloat() / current.height().coerceAtLeast(1))
+                val save = canvas.save()
+                canvas.translate((width - current.width() * scale) / 2f, (height - current.height() * scale) / 2f)
+                canvas.scale(scale, scale)
+                val duration = current.duration().takeIf { it > 0 } ?: 1000
+                current.setTime((android.os.SystemClock.uptimeMillis() % duration).toInt())
+                current.draw(canvas, 0f, 0f, paint)
+                canvas.restoreToCount(save)
+                postInvalidateDelayed(40)
+            }
+        }
+        frame.addView(gifView, FrameLayout.LayoutParams(-1, -1))
+        val install = TextView(this@MainActivity).apply {
+            text = "Install"
+            textSize = 13f
+            setTextColor(Color.WHITE)
+            gravity = Gravity.CENTER
+            isAllCaps = false
+            setPadding(dp(14), 0, dp(14), 0)
+            background = rounded(0xffe53935.toInt(), 12)
+            elevation = dp(2).toFloat()
+            setOnClickListener {
+                if (playStoreUrl.isNotBlank()) {
+                    runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(playStoreUrl))) }
+                }
+            }
+        }
+        frame.addView(install, FrameLayout.LayoutParams(-2, dp(34), Gravity.BOTTOM or Gravity.END).apply {
+            setMargins(0, 0, dp(8), dp(8))
+        })
+        if (cacheFile.isFile && cacheFile.length() > 0L) {
+            runCatching { gifView.setMovie(Movie.decodeFile(cacheFile.absolutePath)) }
+        } else {
+            imageExecutor.execute {
+                var connection: HttpURLConnection? = null
+                try {
+                    connection = (URL(gifUrl).openConnection() as HttpURLConnection).apply {
+                        connectTimeout = 15000
+                        readTimeout = 20000
+                        instanceFollowRedirects = true
+                    }
+                    if (connection.responseCode !in 200..299) throw IllegalStateException("HTTP " + connection.responseCode)
+                    if (connection.contentLengthLong > 12L * 1024L * 1024L) throw IllegalStateException("GIF too large")
+                    val temp = File(cacheDir, "settings_promo_banner.tmp")
+                    connection.inputStream.use { input -> FileOutputStream(temp).use { output ->
+                        val buffer = ByteArray(8192)
+                        var total = 0L
+                        while (true) {
+                            val count = input.read(buffer)
+                            if (count < 0) break
+                            total += count
+                            if (total > 12L * 1024L * 1024L) throw IllegalStateException("GIF too large")
+                            output.write(buffer, 0, count)
+                        }
+                    } }
+                    if (temp.renameTo(cacheFile)) {
+                        val decoded = Movie.decodeFile(cacheFile.absolutePath)
+                        runOnUiThread { if (!isFinishing && !isDestroyed) gifView.setMovie(decoded) }
+                    } else temp.delete()
+                } catch (_: Exception) {
+                } finally { connection?.disconnect() }
+            }
+        }
+        return frame
+    }
+
     private fun showSettings() {
         adminUiActive = false
         homeScreenActive = false
@@ -1781,6 +1862,7 @@ class MainActivity : Activity() {
         val root=LinearLayout(this@MainActivity).apply { orientation=LinearLayout.VERTICAL; setBackgroundColor(settingsBg); setPadding(dp(22),dp(22),dp(22),dp(12)) }
         root.addView(text("‹   " + localized("Pengaturan"),22,settingsText,true).apply { setOnClickListener { buildHome() } })
         root.addView(space(28)); root.addView(text(localized("Pengaturan"),24,settingsText,true)); root.addView(space(12))
+        root.addView(createSettingsPromoBanner(), LinearLayout.LayoutParams(-1, dp(92)).apply { bottomMargin = dp(12) })
         listOf(
             "bell-modern" to localized("Notifikasi"),"♡" to localized("Favorit"),"◷" to localized("Recently viewed"),"language-dual" to localized("Bahasa Aplikasi"),
             "⇩" to localized("Unduh"),"share-arrow" to localized("Share Aplikasi"),"☆" to localized("Nilai kami"),"✉" to localized("Umpan Balik"),"cache-modern" to localized("Manage Cache")
