@@ -1695,7 +1695,7 @@ class MainActivity : Activity() {
         Toast.makeText(this@MainActivity, localized("Preparing wallpaper for your screen…"), Toast.LENGTH_SHORT).show()
         loadWallpaperFile(fullUrls[index]) { file ->
             if (file == null) {
-                Toast.makeText(this@MainActivity, "Image failed to load or the file is invalid.", Toast.LENGTH_LONG).show()
+                Toast.makeText(this@MainActivity, localized("Image failed to load or the file is invalid."), Toast.LENGTH_LONG).show()
                 return@loadWallpaperFile
             }
             Thread {
@@ -1771,7 +1771,7 @@ class MainActivity : Activity() {
                             }
                         }
                         imageCache.evictAll()
-                        Toast.makeText(this, "Cache cleared: " + formatCacheSize(removed), Toast.LENGTH_LONG).show()
+                        Toast.makeText(this, localized("Cache cleared: ") + formatCacheSize(removed), Toast.LENGTH_LONG).show()
                         showCacheManager()
                     }
                     .setNegativeButton(localized("Cancel"), null)
@@ -2394,7 +2394,7 @@ class MainActivity : Activity() {
         try {
             startActivity(Intent.createChooser(sendIntent, "Send Feedback"))
         } catch (e: Exception) {
-            Toast.makeText(this, "No email app is available", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, localized("No email app is available"), Toast.LENGTH_LONG).show()
         }
     }
 
@@ -2428,10 +2428,10 @@ class MainActivity : Activity() {
             Toast.makeText(this, localized("Image unavailable"), Toast.LENGTH_LONG).show()
             return
         }
-        Toast.makeText(this, "Preparing the original UHD file…", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, localized("Preparing the original UHD file…"), Toast.LENGTH_SHORT).show()
         loadWallpaperFile(url) { imageFile ->
             if (imageFile == null) {
-                Toast.makeText(this, "Failed to load image. Check your internet connection.", Toast.LENGTH_LONG).show()
+                Toast.makeText(this, localized("Failed to load image. Check your internet connection."), Toast.LENGTH_LONG).show()
                 return@loadWallpaperFile
             }
             pendingDownloadFile = imageFile
@@ -2447,7 +2447,7 @@ class MainActivity : Activity() {
             } catch (_: Exception) {
                 pendingDownloadFile = null
                 pendingDownloadTitle = ""
-                Toast.makeText(this, "Storage unavailable", Toast.LENGTH_LONG).show()
+                Toast.makeText(this, localized("Storage unavailable"), Toast.LENGTH_LONG).show()
             }
         }
     }
@@ -2743,7 +2743,7 @@ class MainActivity : Activity() {
                             .setNegativeButton(localized("Cancel"), null)
                             .setPositiveButton(localized("Delete")) { _, _ ->
                                 if (imageFile.exists() && !imageFile.delete()) {
-                                    Toast.makeText(this@MainActivity, "Unable to delete file. Try again.", Toast.LENGTH_LONG).show()
+                                    Toast.makeText(this@MainActivity, localized("Unable to delete file. Try again."), Toast.LENGTH_LONG).show()
                                 } else {
                                     val updated = (preferences.getStringSet("download_records", emptySet()) ?: emptySet()).toMutableSet()
                                     updated.remove(record)
@@ -2800,7 +2800,7 @@ class MainActivity : Activity() {
                     }
                     runOnUiThread { Toast.makeText(this@MainActivity, localized("Wallpaper applied successfully"), Toast.LENGTH_LONG).show() }
                 } catch (e: Exception) {
-                    runOnUiThread { Toast.makeText(this@MainActivity, "Failed to apply wallpaper: " + (e.localizedMessage ?: "error"), Toast.LENGTH_LONG).show() }
+                    runOnUiThread { Toast.makeText(this@MainActivity, localized("Failed to apply wallpaper: ") + (e.localizedMessage ?: "error"), Toast.LENGTH_LONG).show() }
                 } finally { bitmap?.recycle() }
             }.start()
         }.show()
@@ -3159,10 +3159,10 @@ class MainActivity : Activity() {
             Toast.makeText(this, localized("Image unavailable"), Toast.LENGTH_LONG).show()
             return
         }
-        Toast.makeText(this, "Preparing the original file for sharing…", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, localized("Preparing the original file for sharing…"), Toast.LENGTH_SHORT).show()
         loadWallpaperFile(url) { imageFile ->
             if (imageFile == null) {
-                Toast.makeText(this, "Image failed to load. Check your internet connection.", Toast.LENGTH_LONG).show()
+                Toast.makeText(this, localized("Image failed to load. Check your internet connection."), Toast.LENGTH_LONG).show()
                 return@loadWallpaperFile
             }
             try {
