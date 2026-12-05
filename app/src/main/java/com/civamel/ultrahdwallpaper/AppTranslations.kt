@@ -862,23 +862,23 @@ object AppTranslations {
     )
 
     private val actionTranslations: Map<String, Map<String, String>> = mapOf(
-        "en" to mapOf("Next" to "Next","Type" to "Type","System default" to "System default","Got it" to "Got it"),
-        "id" to mapOf("Next" to "Berikutnya","Type" to "Jenis","System default" to "Bawaan sistem","Got it" to "Mengerti"),
-        "es" to mapOf("Next" to "Siguiente","Type" to "Tipo","System default" to "Predeterminado del sistema","Got it" to "Entendido"),
-        "nl" to mapOf("Next" to "Volgende","Type" to "Type","System default" to "Systeemstandaard","Got it" to "Begrepen"),
-        "pt" to mapOf("Next" to "Próximo","Type" to "Tipo","System default" to "Padrão do sistema","Got it" to "Entendi"),
-        "zh" to mapOf("Next" to "下一步","Type" to "类型","System default" to "系统默认","Got it" to "知道了"),
-        "ko" to mapOf("Next" to "다음","Type" to "유형","System default" to "시스템 기본값","Got it" to "확인"),
-        "ru" to mapOf("Next" to "Далее","Type" to "Тип","System default" to "По умолчанию системы","Got it" to "Понятно"),
-        "kk" to mapOf("Next" to "Келесі","Type" to "Түрі","System default" to "Жүйе әдепкісі","Got it" to "Түсінікті"),
-        "fi" to mapOf("Next" to "Seuraava","Type" to "Tyyppi","System default" to "Järjestelmän oletus","Got it" to "Selvä"),
-        "ar" to mapOf("Next" to "التالي","Type" to "النوع","System default" to "إعداد النظام الافتراضي","Got it" to "فهمت"),
-        "ro" to mapOf("Next" to "Următorul","Type" to "Tip","System default" to "Implicit de sistem","Got it" to "Am înțeles"),
-        "ja" to mapOf("Next" to "次へ","Type" to "種類","System default" to "システムのデフォルト","Got it" to "了解"),
-        "fr" to mapOf("Next" to "Suivant","Type" to "Type","System default" to "Valeur par défaut du système","Got it" to "Compris"),
-        "de" to mapOf("Next" to "Weiter","Type" to "Typ","System default" to "Systemstandard","Got it" to "Verstanden"),
-        "no" to mapOf("Next" to "Neste","Type" to "Type","System default" to "Systemstandard","Got it" to "Forstått"),
-        "it" to mapOf("Next" to "Avanti","Type" to "Tipo","System default" to "Predefinito di sistema","Got it" to "Capito")
+        "en" to mapOf("Next" to "Next","Type" to "Type","System default" to "System default","Got it" to "Got it", "Home" to "Home","Live" to "Live","Category" to "Category"),
+        "id" to mapOf("Next" to "Berikutnya","Type" to "Jenis","System default" to "Bawaan sistem","Got it" to "Mengerti", "Home" to "Beranda","Live" to "Langsung","Category" to "Kategori"),
+        "es" to mapOf("Next" to "Siguiente","Type" to "Tipo","System default" to "Predeterminado del sistema","Got it" to "Entendido", "Home" to "Inicio","Live" to "En vivo","Category" to "Categoría"),
+        "nl" to mapOf("Next" to "Volgende","Type" to "Type","System default" to "Systeemstandaard","Got it" to "Begrepen", "Home" to "Start","Live" to "Live","Category" to "Categorie"),
+        "pt" to mapOf("Next" to "Próximo","Type" to "Tipo","System default" to "Padrão do sistema","Got it" to "Entendi", "Home" to "Início","Live" to "Ao vivo","Category" to "Categoria"),
+        "zh" to mapOf("Next" to "下一步","Type" to "类型","System default" to "系统默认","Got it" to "知道了", "Home" to "首页","Live" to "实时","Category" to "分类"),
+        "ko" to mapOf("Next" to "다음","Type" to "유형","System default" to "시스템 기본값","Got it" to "확인", "Home" to "홈","Live" to "라이브","Category" to "카테고리"),
+        "ru" to mapOf("Next" to "Далее","Type" to "Тип","System default" to "По умолчанию системы","Got it" to "Понятно", "Home" to "Главная","Live" to "Прямой эфир","Category" to "Категория"),
+        "kk" to mapOf("Next" to "Келесі","Type" to "Түрі","System default" to "Жүйе әдепкісі","Got it" to "Түсінікті", "Home" to "Басты бет","Live" to "Тікелей","Category" to "Санат"),
+        "fi" to mapOf("Next" to "Seuraava","Type" to "Tyyppi","System default" to "Järjestelmän oletus","Got it" to "Selvä", "Home" to "Etusivu","Live" to "Live","Category" to "Luokka"),
+        "ar" to mapOf("Next" to "التالي","Type" to "النوع","System default" to "إعداد النظام الافتراضي","Got it" to "فهمت", "Home" to "الرئيسية","Live" to "مباشر","Category" to "الفئة"),
+        "ro" to mapOf("Next" to "Următorul","Type" to "Tip","System default" to "Implicit de sistem","Got it" to "Am înțeles", "Home" to "Acasă","Live" to "Live","Category" to "Categorie"),
+        "ja" to mapOf("Next" to "次へ","Type" to "種類","System default" to "システムのデフォルト","Got it" to "了解", "Home" to "ホーム","Live" to "ライブ","Category" to "カテゴリー"),
+        "fr" to mapOf("Next" to "Suivant","Type" to "Type","System default" to "Valeur par défaut du système","Got it" to "Compris", "Home" to "Accueil","Live" to "En direct","Category" to "Catégorie"),
+        "de" to mapOf("Next" to "Weiter","Type" to "Typ","System default" to "Systemstandard","Got it" to "Verstanden", "Home" to "Startseite","Live" to "Live","Category" to "Kategorie"),
+        "no" to mapOf("Next" to "Neste","Type" to "Type","System default" to "Systemstandard","Got it" to "Forstått", "Home" to "Hjem","Live" to "Direkte","Category" to "Kategori"),
+        "it" to mapOf("Next" to "Avanti","Type" to "Tipo","System default" to "Predefinito di sistema","Got it" to "Capito", "Home" to "Home","Live" to "In diretta","Category" to "Categoria"),
     )
 
     private val sortTranslations: Map<String, Map<String, String>> = mapOf(
