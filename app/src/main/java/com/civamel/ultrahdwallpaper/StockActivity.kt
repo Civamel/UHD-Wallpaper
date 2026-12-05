@@ -622,7 +622,7 @@ class StockActivity : Activity() {
         }
         layout.addView(preview, LinearLayout.LayoutParams(-1, dp(360)))
         val categoryInfo = TextView(this).apply {
-            text = localized("CATEGORY  •  ") + localized(item.category)
+            text = localized("Category").uppercase() + "  •  " + localized(item.category)
             textSize = 12f
             setTextColor(secondaryText)
             typeface = android.graphics.Typeface.DEFAULT_BOLD
