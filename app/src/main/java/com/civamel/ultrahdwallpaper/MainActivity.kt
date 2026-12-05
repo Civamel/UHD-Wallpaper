@@ -1275,7 +1275,7 @@ class MainActivity : Activity() {
             }
             if (hasPreviousPage) {
                 pageControls.addView(Button(this@MainActivity).apply {
-                    text = "Sebelumnya"
+                    text = localized("Sebelumnya")
                     isAllCaps = false
                     setTextColor(Color.WHITE)
                     background = rounded(0xff70434b.toInt(), 24)
@@ -2540,7 +2540,7 @@ class MainActivity : Activity() {
         val searchRow = LinearLayout(this@MainActivity).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         val searchBox = EditText(this@MainActivity).apply {
             setSingleLine(true)
-            hint = "Search downloaded wallpapers..."
+            hint = localized("Search downloaded wallpapers...")
             textSize = 14f
             setTextColor(pageText)
             setHintTextColor(if (darkMode) 0xff9296a2.toInt() else 0xff888888.toInt())
@@ -2571,7 +2571,7 @@ class MainActivity : Activity() {
             setOnClickListener {
                 val modes = arrayOf("Newest", "Oldest", "Name A-Z", "Name Z-A", "Largest first")
                 AlertDialog.Builder(this@MainActivity)
-                    .setTitle("Sort downloads")
+                    .setTitle(localized("Sort downloads"))
                      .setSingleChoiceItems(modes, modes.indexOf(downloadSortMode).coerceAtLeast(0)) { dialog, which ->
                         downloadSortMode = modes[which]
                         preferences.edit().putString("download_sort_mode", downloadSortMode).apply()
@@ -2587,10 +2587,10 @@ class MainActivity : Activity() {
                 setPadding(0, 0, 0, dp(12))
                 setOnClickListener {
                     AlertDialog.Builder(this@MainActivity)
-                        .setTitle("Delete all downloads?")
-                        .setMessage("All ${records.size} saved wallpapers will be deleted from Downloads.")
+                        .setTitle(localized("Delete all downloads?"))
+                        .setMessage("${localized("Delete all downloads?")} ${records.size}")
                         .setNegativeButton(localized("Cancel"), null)
-                        .setPositiveButton("Delete all") { _, _ ->
+                        .setPositiveButton(localized("Delete all")) { _, _ ->
                             val updated = (preferences.getStringSet("download_records", emptySet()) ?: emptySet()).toMutableSet()
                             records.forEach { record ->
                                 val file = File(File(filesDir, "downloads"), record.substringBefore("\t"))
@@ -2616,8 +2616,8 @@ class MainActivity : Activity() {
             if (downloadSelectionMode && selectedDownloadRecords.isNotEmpty()) {
                 root.addView(text("Delete selected", 14, 0xffc62828.toInt(), true).apply { gravity = Gravity.END; setPadding(0, dp(5), 0, dp(10)); setOnClickListener {
                     val targets = selectedDownloadRecords.toSet()
-                    AlertDialog.Builder(this@MainActivity).setTitle("Delete selected wallpapers?").setMessage(targets.size.toString() + " files will be deleted.")
-                        .setNegativeButton(localized("Cancel"), null).setPositiveButton("Delete") { _, _ ->
+                    AlertDialog.Builder(this@MainActivity).setTitle(localized("Delete selected wallpapers?")).setMessage(targets.size.toString() + " files will be deleted.")
+                        .setNegativeButton(localized("Cancel"), null).setPositiveButton(localized("Delete")) { _, _ ->
                             val updated = (preferences.getStringSet("download_records", emptySet()) ?: emptySet()).toMutableSet()
                             targets.forEach { record -> val file = File(File(filesDir, "downloads"), record.substringBefore("\\t")); if (!file.exists() || file.delete()) updated.remove(record) }
                             preferences.edit().putStringSet("download_records", updated).apply(); selectedDownloadRecords.clear(); downloadSelectionMode = false; showDownloads()
@@ -2727,10 +2727,10 @@ class MainActivity : Activity() {
                     gravity = Gravity.CENTER
                     setOnClickListener {
                         AlertDialog.Builder(this@MainActivity)
-                            .setTitle("Delete download?")
+                            .setTitle(localized("Delete download?"))
                             .setMessage("Wallpaper \"$title\" will be deleted from Downloads.")
                             .setNegativeButton(localized("Cancel"), null)
-                            .setPositiveButton("Delete") { _, _ ->
+                            .setPositiveButton(localized("Delete")) { _, _ ->
                                 if (imageFile.exists() && !imageFile.delete()) {
                                     Toast.makeText(this@MainActivity, "Unable to delete file. Try again.", Toast.LENGTH_LONG).show()
                                 } else {
@@ -2751,8 +2751,8 @@ class MainActivity : Activity() {
                         setImageBitmap(BitmapFactory.decodeFile(imageFile.absolutePath))
                     }
                     AlertDialog.Builder(this@MainActivity).setTitle(title).setView(preview)
-                        .setNegativeButton("Info") { _, _ -> showDownloadedImageInfo(imageFile, title) }
-                        .setNeutralButton("Terapkan") { _, _ -> showDownloadedApplyOptions(imageFile, title) }
+                        .setNegativeButton(localized("Info")) { _, _ -> showDownloadedImageInfo(imageFile, title) }
+                        .setNeutralButton(localized("Terapkan")) { _, _ -> showDownloadedApplyOptions(imageFile, title) }
                         .setPositiveButton(localized("Close"), null).show()
                 }
                 list.addView(row, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10) })
@@ -2843,7 +2843,7 @@ class MainActivity : Activity() {
                     .setTitle(localized("Clear history?"))
                     .setMessage(localized("Your recently viewed wallpaper history will be cleared."))
                     .setNegativeButton(localized("Cancel"), null)
-                    .setPositiveButton("Delete") { _, _ ->
+                    .setPositiveButton(localized("Delete")) { _, _ ->
                         preferences.edit().remove("recent_wallpaper_ids").apply()
                         showRecentlyViewed()
                     }.show()
