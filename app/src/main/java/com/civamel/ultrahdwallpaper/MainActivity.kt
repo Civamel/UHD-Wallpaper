@@ -1294,7 +1294,7 @@ class MainActivity : Activity() {
             }
             if (hasNextPage || shardLoading) {
                 pageControls.addView(Button(this@MainActivity).apply {
-                    text = if (shardLoading) "Memuat…" else "Next"
+                    text = if (shardLoading) localized("Loading...") else localized("Next")
                     isAllCaps = false
                     isEnabled = !shardLoading
                     setTextColor(Color.WHITE)
@@ -1454,9 +1454,9 @@ class MainActivity : Activity() {
         top.addView(previewCircle("ⓘ") {
             AlertDialog.Builder(this@MainActivity)
                 .setTitle(names[index])
-                .setMessage("Tags: " + itemTags.getOrNull(index).orEmpty().joinToString(", ").ifBlank { "None" } +
+                .setMessage(localized("Tags") + ": " + itemTags.getOrNull(index).orEmpty().joinToString(", ").ifBlank { "None" } +
                     "\nType: " + (itemTypes.getOrNull(index) ?: "wallpaper"))
-                .setPositiveButton("Mengerti", null)
+                .setPositiveButton(localized("Close"), null)
                 .show()
         })
         top.addView(previewCircle("↗") { shareWallpaper(index) })
@@ -1588,10 +1588,10 @@ class MainActivity : Activity() {
         }, LinearLayout.LayoutParams(-1, dp(42)))
 
         val options = listOf(
-            Triple("⌂", "Home Screen", WallpaperManager.FLAG_SYSTEM),
-            Triple("▣", "Lock Screen", WallpaperManager.FLAG_LOCK),
-            Triple("▣", "Home Screen & Lock Screen", WallpaperManager.FLAG_SYSTEM or WallpaperManager.FLAG_LOCK),
-            Triple("⚙", "System Default", WallpaperManager.FLAG_SYSTEM)
+            Triple("⌂", localized("Home screen"), WallpaperManager.FLAG_SYSTEM),
+            Triple("▣", localized("Lock screen"), WallpaperManager.FLAG_LOCK),
+            Triple("▣", localized("Both"), WallpaperManager.FLAG_SYSTEM or WallpaperManager.FLAG_LOCK),
+            Triple("⚙", localized("System default"), WallpaperManager.FLAG_SYSTEM)
         )
         options.forEachIndexed { optionIndex, option ->
             val row = LinearLayout(this@MainActivity).apply {
