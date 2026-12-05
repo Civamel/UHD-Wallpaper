@@ -1074,7 +1074,7 @@ class MainActivity : Activity() {
         }
         val sort=TextView(this@MainActivity).apply { text=localized("Filter :")+" "+localized(sortMode)+"   ▾"; textSize=13f; setTextColor(if (darkMode) Color.WHITE else Color.BLACK); setTypeface(typeface, android.graphics.Typeface.BOLD); setPadding(dp(18),dp(1),dp(12),dp(4)); setOnClickListener {
             val options = arrayOf("Paling populer", "Newest", "A-Z", "Acak").map { localized(it) }.toTypedArray()
-            AlertDialog.Builder(this@MainActivity).setTitle("Sort by").setItems(options) { _, w ->
+            AlertDialog.Builder(this@MainActivity).setTitle(localized("Sort by")).setItems(options) { _, w ->
                 sortMode = listOf("Paling populer", "Newest", "A-Z", "Acak")[w]
                 preferences.edit().putString("wallpaper_sort_mode", sortMode).apply()
                 visibleItemLimit = 24
@@ -1415,7 +1415,7 @@ class MainActivity : Activity() {
                     start()
                 }
                 setOnErrorListener { _, _, _ ->
-                    Toast.makeText(this@MainActivity, "Video preview failed. Check the direct MP4 URL.", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this@MainActivity, localized("Video preview failed. Check the direct MP4 URL."), Toast.LENGTH_SHORT).show()
                     true
                 }
             }
@@ -1435,10 +1435,10 @@ class MainActivity : Activity() {
         top.addView(View(this@MainActivity), LinearLayout.LayoutParams(0, 1, 1f))
         top.addView(previewCircle("⚑") {
             AlertDialog.Builder(this@MainActivity)
-                .setTitle("Report wallpaper")
-                .setMessage("Report this wallpaper if the image is inappropriate or misleading.")
-                .setNegativeButton("Cancel", null)
-                .setPositiveButton("Close", null)
+                .setTitle(localized("Report wallpaper"))
+                .setMessage(localized("Report this wallpaper if the image is inappropriate or misleading."))
+                .setNegativeButton(localized("Cancel"), null)
+                .setPositiveButton(localized("Close"), null)
                 .show()
         })
         top.addView(previewCircle("ⓘ") {
@@ -1467,7 +1467,7 @@ class MainActivity : Activity() {
         })
         bottom.addView(View(this@MainActivity), LinearLayout.LayoutParams(0, 1, 1f))
         val apply = Button(this@MainActivity).apply {
-            text = "Set Wallpaper"
+            text = localized("Set Wallpaper")
             isAllCaps = false
             textSize = 15f
             setTextColor(Color.WHITE)
@@ -1550,7 +1550,7 @@ class MainActivity : Activity() {
     private fun applyWallpaper(index: Int) {
         if (isProWallpaper(index)) { showProUnavailableDialog(); return }
         if (index !in fullUrls.indices) {
-            Toast.makeText(this, "Image unavailable", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, localized("Image unavailable"), Toast.LENGTH_LONG).show()
             return
         }
         val dialog = android.app.Dialog(this@MainActivity)
@@ -1570,7 +1570,7 @@ class MainActivity : Activity() {
             bottomMargin = dp(14)
         })
         panel.addView(TextView(this@MainActivity).apply {
-            text = "Set As :"
+            text = localized("Set As :")
             textSize = 19f
             gravity = Gravity.CENTER
             setTextColor(Color.BLACK)
@@ -1682,7 +1682,7 @@ class MainActivity : Activity() {
 
     private fun applyWallpaperTarget(index: Int, flags: Int) {
         if (index !in fullUrls.indices) return
-        Toast.makeText(this@MainActivity, "Preparing wallpaper for your screen…", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this@MainActivity, localized("Preparing wallpaper for your screen…"), Toast.LENGTH_SHORT).show()
         loadWallpaperFile(fullUrls[index]) { file ->
             if (file == null) {
                 Toast.makeText(this@MainActivity, "Image failed to load or the file is invalid.", Toast.LENGTH_LONG).show()
@@ -1745,14 +1745,14 @@ class MainActivity : Activity() {
             "$label: " + formatCacheSize(bytes)
         }
         AlertDialog.Builder(this)
-            .setTitle("Manage Cache")
+            .setTitle(localized("Manage Cache"))
             .setMessage("Image cache details:\\n$details\\n\\nTotal: " + formatCacheSize(total) +
                 "\\n\\nThe cache contains temporary copies to speed up image loading. Downloaded files and catalog data will not be deleted.")
-            .setPositiveButton("Clear cache") { _, _ ->
+            .setPositiveButton(localized("Clear cache")) { _, _ ->
                 AlertDialog.Builder(this)
-                    .setTitle("Confirmation")
+                    .setTitle(localized("Confirmation"))
                     .setMessage("Clear all image cache (" + formatCacheSize(total) + ")? Wallpapers saved through Downloads will remain safe.")
-                    .setPositiveButton("Yes, clear") { _, _ ->
+                    .setPositiveButton(localized("Yes, clear")) { _, _ ->
                         var removed = 0L
                         directories.forEach { (_, directory) ->
                             if (directory.exists()) {
@@ -1764,7 +1764,7 @@ class MainActivity : Activity() {
                         Toast.makeText(this, "Cache cleared: " + formatCacheSize(removed), Toast.LENGTH_LONG).show()
                         showCacheManager()
                     }
-                    .setNegativeButton("Cancel", null)
+                    .setNegativeButton(localized("Cancel"), null)
                     .show()
             }
             .setNegativeButton("Tutup", null)
@@ -2415,7 +2415,7 @@ class MainActivity : Activity() {
         if (isProWallpaper(index)) { showProUnavailableDialog(); return }
         val url = fullUrls.getOrNull(index)
         if (url.isNullOrBlank()) {
-            Toast.makeText(this, "Image unavailable", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, localized("Image unavailable"), Toast.LENGTH_LONG).show()
             return
         }
         Toast.makeText(this, "Preparing the original UHD file…", Toast.LENGTH_SHORT).show()
@@ -2589,13 +2589,13 @@ class MainActivity : Activity() {
                     AlertDialog.Builder(this@MainActivity)
                         .setTitle("Delete all downloads?")
                         .setMessage("All ${records.size} saved wallpapers will be deleted from Downloads.")
-                        .setNegativeButton("Cancel", null)
+                        .setNegativeButton(localized("Cancel"), null)
                         .setPositiveButton("Delete all") { _, _ ->
                             val updated = (preferences.getStringSet("download_records", emptySet()) ?: emptySet()).toMutableSet()
                             records.forEach { record ->
                                 val file = File(File(filesDir, "downloads"), record.substringBefore("\t"))
                                 if (file.exists() && !file.delete()) {
-                                    Toast.makeText(this@MainActivity, "Some files could not be deleted", Toast.LENGTH_LONG).show()
+                                    Toast.makeText(this@MainActivity, localized("Some files could not be deleted"), Toast.LENGTH_LONG).show()
                                 } else updated.remove(record)
                             }
                             preferences.edit().putStringSet("download_records", updated).apply()
@@ -2617,7 +2617,7 @@ class MainActivity : Activity() {
                 root.addView(text("Delete selected", 14, 0xffc62828.toInt(), true).apply { gravity = Gravity.END; setPadding(0, dp(5), 0, dp(10)); setOnClickListener {
                     val targets = selectedDownloadRecords.toSet()
                     AlertDialog.Builder(this@MainActivity).setTitle("Delete selected wallpapers?").setMessage(targets.size.toString() + " files will be deleted.")
-                        .setNegativeButton("Cancel", null).setPositiveButton("Delete") { _, _ ->
+                        .setNegativeButton(localized("Cancel"), null).setPositiveButton("Delete") { _, _ ->
                             val updated = (preferences.getStringSet("download_records", emptySet()) ?: emptySet()).toMutableSet()
                             targets.forEach { record -> val file = File(File(filesDir, "downloads"), record.substringBefore("\\t")); if (!file.exists() || file.delete()) updated.remove(record) }
                             preferences.edit().putStringSet("download_records", updated).apply(); selectedDownloadRecords.clear(); downloadSelectionMode = false; showDownloads()
@@ -2718,7 +2718,7 @@ class MainActivity : Activity() {
                             }
                             startActivity(Intent.createChooser(intent, "Share wallpaper"))
                         } catch (_: Exception) {
-                            Toast.makeText(this@MainActivity, "Unable to share wallpaper", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(this@MainActivity, localized("Unable to share wallpaper"), Toast.LENGTH_SHORT).show()
                         }
                     }
                 }
@@ -2729,7 +2729,7 @@ class MainActivity : Activity() {
                         AlertDialog.Builder(this@MainActivity)
                             .setTitle("Delete download?")
                             .setMessage("Wallpaper \"$title\" will be deleted from Downloads.")
-                            .setNegativeButton("Cancel", null)
+                            .setNegativeButton(localized("Cancel"), null)
                             .setPositiveButton("Delete") { _, _ ->
                                 if (imageFile.exists() && !imageFile.delete()) {
                                     Toast.makeText(this@MainActivity, "Unable to delete file. Try again.", Toast.LENGTH_LONG).show()
@@ -2753,7 +2753,7 @@ class MainActivity : Activity() {
                     AlertDialog.Builder(this@MainActivity).setTitle(title).setView(preview)
                         .setNegativeButton("Info") { _, _ -> showDownloadedImageInfo(imageFile, title) }
                         .setNeutralButton("Terapkan") { _, _ -> showDownloadedApplyOptions(imageFile, title) }
-                        .setPositiveButton("Close", null).show()
+                        .setPositiveButton(localized("Close"), null).show()
                 }
                 list.addView(row, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10) })
             }
@@ -2769,12 +2769,12 @@ class MainActivity : Activity() {
         val format = file.extension.uppercase().ifBlank { "Unknown" }
         val date = java.text.SimpleDateFormat("dd MMM yyyy, HH:mm", java.util.Locale.getDefault()).format(java.util.Date(file.lastModified()))
         val message = "Name: " + title + "\\nResolution: " + options.outWidth + " x " + options.outHeight + "\\nFormat: " + format + "\\nSize: " + size + "\\nDate: " + date
-        AlertDialog.Builder(this@MainActivity).setTitle("Wallpaper information").setMessage(message).setPositiveButton("Close", null).show()
+        AlertDialog.Builder(this@MainActivity).setTitle(localized("Wallpaper information")).setMessage(message).setPositiveButton(localized("Close"), null).show()
     }
 
     private fun showDownloadedApplyOptions(file: File, title: String) {
         val choices = arrayOf("Home screen", "Lock screen", "Both")
-        AlertDialog.Builder(this@MainActivity).setTitle("Apply " + title).setItems(choices) { _, which ->
+        AlertDialog.Builder(this@MainActivity).setTitle(localized("Apply") + " " + title).setItems(choices) { _, which ->
             if (Build.VERSION.SDK_INT < 24 && which != 0) { Toast.makeText(this@MainActivity, "This option requires Android 7.0 or later", Toast.LENGTH_LONG).show(); return@setItems }
             val flags = when (which) { 1 -> WallpaperManager.FLAG_LOCK; 2 -> WallpaperManager.FLAG_SYSTEM or WallpaperManager.FLAG_LOCK; else -> WallpaperManager.FLAG_SYSTEM }
             Thread {
@@ -2787,7 +2787,7 @@ class MainActivity : Activity() {
                     } else {
                         manager.setBitmap(bitmap)
                     }
-                    runOnUiThread { Toast.makeText(this@MainActivity, "Wallpaper applied successfully", Toast.LENGTH_LONG).show() }
+                    runOnUiThread { Toast.makeText(this@MainActivity, localized("Wallpaper applied successfully"), Toast.LENGTH_LONG).show() }
                 } catch (e: Exception) {
                     runOnUiThread { Toast.makeText(this@MainActivity, "Failed to apply wallpaper: " + (e.localizedMessage ?: "error"), Toast.LENGTH_LONG).show() }
                 } finally { bitmap?.recycle() }
@@ -2840,9 +2840,9 @@ class MainActivity : Activity() {
         header.addView(text("Delete", 14, blue, true).apply {
             setOnClickListener {
                 AlertDialog.Builder(this@MainActivity)
-                    .setTitle("Clear history?")
-                    .setMessage("Your recently viewed wallpaper history will be cleared.")
-                    .setNegativeButton("Cancel", null)
+                    .setTitle(localized("Clear history?"))
+                    .setMessage(localized("Your recently viewed wallpaper history will be cleared."))
+                    .setNegativeButton(localized("Cancel"), null)
                     .setPositiveButton("Delete") { _, _ ->
                         preferences.edit().remove("recent_wallpaper_ids").apply()
                         showRecentlyViewed()
@@ -3045,11 +3045,11 @@ class MainActivity : Activity() {
                 val saved = savedQuotes().toMutableList()
                 if (saved.any { it.first == current.first }) {
                     persistSavedQuotes(saved.filterNot { it.first == current.first })
-                    Toast.makeText(this@MainActivity, "Quote removed from saved items", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this@MainActivity, localized("Quote removed from saved items"), Toast.LENGTH_SHORT).show()
                 } else {
                     saved.add(0, current)
                     persistSavedQuotes(saved)
-                    Toast.makeText(this@MainActivity, "Quote saved successfully", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this@MainActivity, localized("Quote saved successfully"), Toast.LENGTH_SHORT).show()
                 }
                 updateQuote()
             }
@@ -3062,14 +3062,14 @@ class MainActivity : Activity() {
         }
         root.addView(saveButton, LinearLayout.LayoutParams(-1, dp(48)))
         root.addView(Button(this).apply {
-            text = "Next quote"
+            text = localized("Next quote")
             isAllCaps = false
             setTextColor(Color.WHITE)
             background = rounded(blue, 28)
             setOnClickListener { currentIndex = (currentIndex + 1) % quotes.size; updateQuote() }
         }, LinearLayout.LayoutParams(-1, dp(52)).apply { topMargin = dp(8) })
         root.addView(Button(this).apply {
-            text = "Share quote"
+            text = localized("Share quote")
             isAllCaps = false
             setOnClickListener {
                 val send = Intent(Intent.ACTION_SEND).setType("text/plain")
@@ -3145,7 +3145,7 @@ class MainActivity : Activity() {
     private fun shareWallpaper(index: Int) {
         val url = fullUrls.getOrNull(index)
         if (url.isNullOrBlank()) {
-            Toast.makeText(this, "Image unavailable", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, localized("Image unavailable"), Toast.LENGTH_LONG).show()
             return
         }
         Toast.makeText(this, "Preparing the original file for sharing…", Toast.LENGTH_SHORT).show()
