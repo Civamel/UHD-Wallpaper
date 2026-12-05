@@ -198,6 +198,16 @@ class MainActivity : Activity() {
         "it" to mapOf("Popular Tags" to "Tag popolari","Newest" to "Più recenti","Acak" to "Casuale","Sort by" to "Ordina per","Search wallpaper" to "Cerca sfondi","Search" to "Cerca","Delete" to "Elimina","Downloads" to "Download","Recently viewed" to "Visualizzati di recente","No wallpaper history yet." to "Nessuna cronologia.","Konten belum tersedia" to "Contenuto non disponibile","Image unavailable" to "Immagine non disponibile","Home" to "Home","Wallpaper" to "Sfondi","Category" to "Categorie")
     )
     private fun localized(value: String): String {
+        if (value.startsWith("Favorit (")) return localized("Favorit") + value.removePrefix("Favorit")
+        if (value.startsWith("Sort: ")) {
+            val mode = value.removePrefix("Sort: ").removeSuffix("  ▾")
+            return localized("Sort") + ": " + localized(mode) + "  ▾"
+        }
+        if (value == "Clear search  x") return localized("Clear search") + "  x"
+        if (value == "Image unavailable\\\\nPull down to try again") {
+            return localized("Image unavailable") + "\\n" + localized("Pull down to try again")
+        }
+        if (value.startsWith("Tags: ")) return localized("Tags") + value.removePrefix("Tags")
         AppTranslations.translate(value, appLanguage).takeIf { it != value }?.let { return it }
         val extras = extraTranslations[appLanguage] ?: extraTranslations[appLanguage.substringBefore("-")]
         extras?.get(value)?.let { return it }
@@ -2517,7 +2527,7 @@ class MainActivity : Activity() {
             setPadding(dp(18), dp(18), dp(18), dp(12))
             setBackgroundColor(pageBg)
         }
-        root.addView(text("‹   Downloads", 23, pageText, true).apply {
+        root.addView(text("‹   " + localized("Downloads"), 23, pageText, true).apply {
             setPadding(0, 0, 0, dp(14))
             setOnClickListener { showSettings() }
         })
@@ -2588,7 +2598,7 @@ class MainActivity : Activity() {
                 setOnClickListener {
                     AlertDialog.Builder(this@MainActivity)
                         .setTitle(localized("Delete all downloads?"))
-                        .setMessage("${localized("Delete all downloads?")} ${records.size}")
+                        .setMessage(records.size.toString() + " " + localized("All saved wallpapers will be deleted from Downloads."))
                         .setNegativeButton(localized("Cancel"), null)
                         .setPositiveButton(localized("Delete all")) { _, _ ->
                             val updated = (preferences.getStringSet("download_records", emptySet()) ?: emptySet()).toMutableSet()
@@ -2773,8 +2783,8 @@ class MainActivity : Activity() {
     }
 
     private fun showDownloadedApplyOptions(file: File, title: String) {
-        val choices = arrayOf("Home screen", "Lock screen", "Both")
-        AlertDialog.Builder(this@MainActivity).setTitle(localized("Apply") + " " + title).setItems(choices) { _, which ->
+        val choices = arrayOf("Home screen", "Lock screen", "Both").map { localized(it) }.toTypedArray()
+        AlertDialog.Builder(this@MainActivity).setTitle(localized("Terapkan") + " " + title).setItems(choices) { _, which ->
             if (Build.VERSION.SDK_INT < 24 && which != 0) { Toast.makeText(this@MainActivity, "This option requires Android 7.0 or later", Toast.LENGTH_LONG).show(); return@setItems }
             val flags = when (which) { 1 -> WallpaperManager.FLAG_LOCK; 2 -> WallpaperManager.FLAG_SYSTEM or WallpaperManager.FLAG_LOCK; else -> WallpaperManager.FLAG_SYSTEM }
             Thread {
@@ -3098,7 +3108,7 @@ class MainActivity : Activity() {
         }, LinearLayout.LayoutParams(dp(48), dp(52)))
         header.addView(text("Saved quotes", 21, foreground, true))
         root.addView(header)
-        root.addView(text("${saved.size} quotes saved on this device", 13, muted, false).apply {
+        root.addView(text("${saved.size} " + localized("quotes saved on this device"), 13, muted, false).apply {
             setPadding(dp(4), dp(4), 0, dp(14))
         })
         if (saved.isEmpty()) {
