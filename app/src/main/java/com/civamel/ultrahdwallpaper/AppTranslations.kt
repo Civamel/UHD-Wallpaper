@@ -861,6 +861,26 @@ object AppTranslations {
         "it" to mapOf("Pull down to try again" to "Trascina verso il basso per riprovare","quotes saved on this device" to "citazioni salvate su questo dispositivo","applied to" to "applicato a","Image cache details" to "Dettagli cache immagini","Total:" to "Totale:","All saved wallpapers will be deleted from Downloads." to "Tutti gli sfondi salvati saranno eliminati dai Download.","Cache cleared: " to "Cache svuotata: ","Clear all image cache" to "Svuota tutta la cache delle immagini")
     )
 
+    private val actionTranslations: Map<String, Map<String, String>> = mapOf(
+        "en" to mapOf("Next" to "Next","Type" to "Type","System default" to "System default","Got it" to "Got it"),
+        "id" to mapOf("Next" to "Berikutnya","Type" to "Jenis","System default" to "Bawaan sistem","Got it" to "Mengerti"),
+        "es" to mapOf("Next" to "Siguiente","Type" to "Tipo","System default" to "Predeterminado del sistema","Got it" to "Entendido"),
+        "nl" to mapOf("Next" to "Volgende","Type" to "Type","System default" to "Systeemstandaard","Got it" to "Begrepen"),
+        "pt" to mapOf("Next" to "Próximo","Type" to "Tipo","System default" to "Padrão do sistema","Got it" to "Entendi"),
+        "zh" to mapOf("Next" to "下一步","Type" to "类型","System default" to "系统默认","Got it" to "知道了"),
+        "ko" to mapOf("Next" to "다음","Type" to "유형","System default" to "시스템 기본값","Got it" to "확인"),
+        "ru" to mapOf("Next" to "Далее","Type" to "Тип","System default" to "По умолчанию системы","Got it" to "Понятно"),
+        "kk" to mapOf("Next" to "Келесі","Type" to "Түрі","System default" to "Жүйе әдепкісі","Got it" to "Түсінікті"),
+        "fi" to mapOf("Next" to "Seuraava","Type" to "Tyyppi","System default" to "Järjestelmän oletus","Got it" to "Selvä"),
+        "ar" to mapOf("Next" to "التالي","Type" to "النوع","System default" to "إعداد النظام الافتراضي","Got it" to "فهمت"),
+        "ro" to mapOf("Next" to "Următorul","Type" to "Tip","System default" to "Implicit de sistem","Got it" to "Am înțeles"),
+        "ja" to mapOf("Next" to "次へ","Type" to "種類","System default" to "システムのデフォルト","Got it" to "了解"),
+        "fr" to mapOf("Next" to "Suivant","Type" to "Type","System default" to "Valeur par défaut du système","Got it" to "Compris"),
+        "de" to mapOf("Next" to "Weiter","Type" to "Typ","System default" to "Systemstandard","Got it" to "Verstanden"),
+        "no" to mapOf("Next" to "Neste","Type" to "Type","System default" to "Systemstandard","Got it" to "Forstått"),
+        "it" to mapOf("Next" to "Avanti","Type" to "Tipo","System default" to "Predefinito di sistema","Got it" to "Capito")
+    )
+
     fun translate(value: String, language: String): String {
         val exact = dictionaries[language]
         val baseLanguage = language.substringBefore('-')
@@ -874,6 +894,9 @@ object AppTranslations {
         val utilityExact = utilityTranslations[language]
         val utilityBase = utilityTranslations[baseLanguage]
         (utilityExact?.get(value) ?: utilityBase?.get(value))?.let { return it }
+        val actionExact = actionTranslations[language]
+        val actionBase = actionTranslations[baseLanguage]
+        (actionExact?.get(value) ?: actionBase?.get(value))?.let { return it }
         val exactMessages = screenMessages[language]
         val baseMessages = screenMessages[baseLanguage]
         return exact?.get(value) ?: base?.get(value)
