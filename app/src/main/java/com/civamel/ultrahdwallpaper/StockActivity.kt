@@ -372,7 +372,7 @@ class StockActivity : Activity() {
         categories.forEach { category ->
             val categoryCount = if (category == "All") items.size else items.count { it.category == category }
             val chip = TextView(this).apply {
-                text = "$category ($categoryCount)"
+                text = localized(category) + " ($categoryCount)"
                 textSize = 13f
                 setTextColor(if (selectedCategory == category) Color.WHITE else primaryText)
                 gravity = Gravity.CENTER
@@ -852,9 +852,9 @@ class StockActivity : Activity() {
                             manager.setStream(input)
                         }
                     }
-                    Toast.makeText(this, "Wallpaper " + item.title + " applied to " + destinations[which], Toast.LENGTH_LONG).show()
+                    Toast.makeText(this, localized("Wallpaper") + " " + item.title + " " + localized("applied to") + " " + destinations[which], Toast.LENGTH_LONG).show()
                 } catch (e: Exception) {
-                    Toast.makeText(this, "Failed to apply wallpaper: " + e.localizedMessage, Toast.LENGTH_LONG).show()
+                    Toast.makeText(this, localized("Failed to apply wallpaper: ") + e.localizedMessage, Toast.LENGTH_LONG).show()
                 }
             }
             .setNegativeButton(localized("Cancel"), null)
