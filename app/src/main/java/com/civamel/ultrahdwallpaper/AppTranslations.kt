@@ -881,6 +881,26 @@ object AppTranslations {
         "it" to mapOf("Next" to "Avanti","Type" to "Tipo","System default" to "Predefinito di sistema","Got it" to "Capito")
     )
 
+    private val sortTranslations: Map<String, Map<String, String>> = mapOf(
+        "en" to mapOf("Oldest" to "Oldest","Name Z-A" to "Name Z-A","Largest first" to "Largest first","A-Z" to "A-Z","Delete all downloads" to "Delete all downloads"),
+        "id" to mapOf("Oldest" to "Terlama","Name Z-A" to "Nama Z-A","Largest first" to "Ukuran terbesar","A-Z" to "A-Z","Delete all downloads" to "Hapus semua unduhan"),
+        "es" to mapOf("Oldest" to "Más antiguos","Name Z-A" to "Nombre Z-A","Largest first" to "Mayor tamaño primero","A-Z" to "A-Z","Delete all downloads" to "Eliminar todas las descargas"),
+        "nl" to mapOf("Oldest" to "Oudste","Name Z-A" to "Naam Z-A","Largest first" to "Grootste eerst","A-Z" to "A-Z","Delete all downloads" to "Alle downloads verwijderen"),
+        "pt" to mapOf("Oldest" to "Mais antigos","Name Z-A" to "Nome Z-A","Largest first" to "Maior tamanho primeiro","A-Z" to "A-Z","Delete all downloads" to "Excluir todos os downloads"),
+        "zh" to mapOf("Oldest" to "最早","Name Z-A" to "名称 Z-A","Largest first" to "最大文件优先","A-Z" to "A-Z","Delete all downloads" to "删除所有下载"),
+        "ko" to mapOf("Oldest" to "오래된순","Name Z-A" to "이름 Z-A","Largest first" to "큰 파일순","A-Z" to "A-Z","Delete all downloads" to "모든 다운로드 삭제"),
+        "ru" to mapOf("Oldest" to "Сначала старые","Name Z-A" to "Имя Я-А","Largest first" to "Сначала большие","A-Z" to "А-Я","Delete all downloads" to "Удалить все загрузки"),
+        "kk" to mapOf("Oldest" to "Ескісі бірінші","Name Z-A" to "Атауы Z-A","Largest first" to "Ең үлкені бірінші","A-Z" to "A-Z","Delete all downloads" to "Барлық жүктеулерді жою"),
+        "fi" to mapOf("Oldest" to "Vanhimmat ensin","Name Z-A" to "Nimi Ö-A","Largest first" to "Suurin ensin","A-Z" to "A-Ö","Delete all downloads" to "Poista kaikki lataukset"),
+        "ar" to mapOf("Oldest" to "الأقدم أولاً","Name Z-A" to "الاسم ي-أ","Largest first" to "الأكبر أولاً","A-Z" to "أ-ي","Delete all downloads" to "حذف جميع التنزيلات"),
+        "ro" to mapOf("Oldest" to "Cele mai vechi","Name Z-A" to "Nume Z-A","Largest first" to "Cele mai mari primele","A-Z" to "A-Z","Delete all downloads" to "Șterge toate descărcările"),
+        "ja" to mapOf("Oldest" to "古い順","Name Z-A" to "名前 Z-A","Largest first" to "サイズの大きい順","A-Z" to "A-Z","Delete all downloads" to "すべてのダウンロードを削除"),
+        "fr" to mapOf("Oldest" to "Plus anciens","Name Z-A" to "Nom Z-A","Largest first" to "Plus volumineux d’abord","A-Z" to "A-Z","Delete all downloads" to "Supprimer tous les téléchargements"),
+        "de" to mapOf("Oldest" to "Älteste zuerst","Name Z-A" to "Name Z-A","Largest first" to "Größte zuerst","A-Z" to "A-Z","Delete all downloads" to "Alle Downloads löschen"),
+        "no" to mapOf("Oldest" to "Eldste først","Name Z-A" to "Navn Z-A","Largest first" to "Største først","A-Z" to "A-Å","Delete all downloads" to "Slett alle nedlastinger"),
+        "it" to mapOf("Oldest" to "Meno recenti","Name Z-A" to "Nome Z-A","Largest first" to "Più grandi prima","A-Z" to "A-Z","Delete all downloads" to "Elimina tutti i download")
+    )
+
     fun translate(value: String, language: String): String {
         val exact = dictionaries[language]
         val baseLanguage = language.substringBefore('-')
@@ -897,6 +917,9 @@ object AppTranslations {
         val actionExact = actionTranslations[language]
         val actionBase = actionTranslations[baseLanguage]
         (actionExact?.get(value) ?: actionBase?.get(value))?.let { return it }
+        val sortExact = sortTranslations[language]
+        val sortBase = sortTranslations[baseLanguage]
+        (sortExact?.get(value) ?: sortBase?.get(value))?.let { return it }
         val exactMessages = screenMessages[language]
         val baseMessages = screenMessages[baseLanguage]
         return exact?.get(value) ?: base?.get(value)
