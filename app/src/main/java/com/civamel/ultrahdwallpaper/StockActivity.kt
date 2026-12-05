@@ -192,7 +192,7 @@ class StockActivity : Activity() {
                 isLoadingShard = false
                 if (isFinishing || isDestroyed) return@runOnUiThread
                 if (parsed == null) {
-                    Toast.makeText(this, "Stock page failed to load. Try again.", Toast.LENGTH_LONG).show()
+                    Toast.makeText(this, localized("Stock page failed to load. Try again."), Toast.LENGTH_LONG).show()
                     renderGrid()
                     return@runOnUiThread
                 }
@@ -214,11 +214,11 @@ class StockActivity : Activity() {
 
     private fun refreshCatalogManually() {
         if (isRefreshingCatalog) {
-            Toast.makeText(this, "Catalog is updating…", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, localized("Catalog is updating…"), Toast.LENGTH_SHORT).show()
             return
         }
         isRefreshingCatalog = true
-        Toast.makeText(this, "Memperbarui indeks Stock…", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, localized("Memperbarui indeks Stock…"), Toast.LENGTH_SHORT).show()
         executor.execute {
             var connection: HttpURLConnection? = null
             var downloadedBody: String? = null
@@ -234,12 +234,12 @@ class StockActivity : Activity() {
             if (!isFinishing && !isDestroyed) runOnUiThread {
                 isRefreshingCatalog = false
                 if (index == null) {
-                    Toast.makeText(this, "The catalog index could not be updated.", Toast.LENGTH_LONG).show()
+                    Toast.makeText(this, localized("The catalog index could not be updated."), Toast.LENGTH_LONG).show()
                 } else {
                     catalogIndex = index
                     loadedShardCount = 0
                     loadStockShard(0, replace = true)
-                    Toast.makeText(this, "Index updated. Loading the first page…", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this, localized("Index updated. Loading the first page…"), Toast.LENGTH_SHORT).show()
                 }
             }
         }
@@ -326,7 +326,7 @@ class StockActivity : Activity() {
             setPadding(dp(18), 0, dp(18), dp(12))
         })
         val search = EditText(this).apply {
-            hint = "Search stock wallpapers"
+            hint = localized("Search stock wallpapers")
             textSize = 14f
             setTextColor(primaryText)
             setHintTextColor(secondaryText)
@@ -433,7 +433,7 @@ class StockActivity : Activity() {
                 setPadding(0, dp(8), 0, dp(16))
             })
             emptyState.addView(Button(this).apply {
-                text = "Clear filters"
+                text = localized("Clear filters")
                 setOnClickListener {
                     query = ""
                     selectedCategory = "All"
@@ -491,7 +491,7 @@ class StockActivity : Activity() {
         if (matches.size > visibleStockLimit || hasMore || isLoadingShard) {
             host.addView(Button(this).apply {
                 text = when {
-                    isLoadingShard -> "Loading catalog page…"
+                    isLoadingShard -> localized("Loading catalog page…")
                     matches.size > visibleStockLimit -> "Muat lebih banyak"
                     else -> "Load next page"
                 }
@@ -622,7 +622,7 @@ class StockActivity : Activity() {
         }
         layout.addView(preview, LinearLayout.LayoutParams(-1, dp(360)))
         val categoryInfo = TextView(this).apply {
-            text = "CATEGORY  •  " + item.category
+            text = localized("CATEGORY  •  ") + localized(item.category)
             textSize = 12f
             setTextColor(secondaryText)
             typeface = android.graphics.Typeface.DEFAULT_BOLD
@@ -630,27 +630,27 @@ class StockActivity : Activity() {
         }
         layout.addView(categoryInfo, LinearLayout.LayoutParams(-1, -2))
         val detailInfo = TextView(this).apply {
-            text = "Stock wallpaper preview"
+            text = localized("Stock wallpaper preview")
             textSize = 13f
             setTextColor(primaryText)
             setPadding(dp(4), 0, dp(4), dp(6))
         }
         layout.addView(detailInfo, LinearLayout.LayoutParams(-1, -2))
         val favoriteButton = Button(this).apply {
-            text = if (item.id in favorites) "♥  Remove from favorites" else "♡  Add to favorites"
+            text = if (item.id in favorites) "♥  " + localized("Remove from favorites") else "♡  " + localized("Add to favorites")
             setOnClickListener {
                 if (!favorites.add(item.id)) favorites.remove(item.id)
                 getSharedPreferences("wallpaper_preferences", MODE_PRIVATE).edit()
                     .putStringSet("favorite_ids", favorites.toSet()).putStringSet("favorite_titles", emptySet()).apply()
-                text = if (item.id in favorites) "♥  Remove from favorites" else "♡  Add to favorites"
+                text = if (item.id in favorites) "♥  " + localized("Remove from favorites") else "♡  " + localized("Add to favorites")
                 renderGrid()
             }
         }
         layout.addView(favoriteButton, LinearLayout.LayoutParams(-1, dp(48)))
         AlertDialog.Builder(this).setTitle(item.title).setView(layout)
-            .setNeutralButton("Share", null)
-            .setNegativeButton("Close", null)
-            .setPositiveButton("Terapkan", null)
+            .setNeutralButton(localized("Share"), null)
+            .setNegativeButton(localized("Close"), null)
+            .setPositiveButton(localized("Terapkan"), null)
             .create().also { dialog ->
                 dialog.setOnShowListener {
                     dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
@@ -790,10 +790,10 @@ class StockActivity : Activity() {
     }
 
     private fun shareItem(item: StockItem) {
-        Toast.makeText(this, "Preparing image for sharing…", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, localized("Preparing image for sharing…"), Toast.LENGTH_SHORT).show()
         loadFullImageFile(item) { imageFile ->
             if (imageFile == null) {
-                Toast.makeText(this, "Image failed to load. Check your internet connection.", Toast.LENGTH_LONG).show()
+                Toast.makeText(this, localized("Image failed to load. Check your internet connection."), Toast.LENGTH_LONG).show()
                 return@loadFullImageFile
             }
             try {
@@ -813,16 +813,16 @@ class StockActivity : Activity() {
                 }
                 startActivity(android.content.Intent.createChooser(sendIntent, "Share wallpaper"))
             } catch (e: Exception) {
-                Toast.makeText(this, "Failed to share image: " + e.localizedMessage, Toast.LENGTH_LONG).show()
+                Toast.makeText(this, localized("Failed to share image: ") + e.localizedMessage, Toast.LENGTH_LONG).show()
             }
         }
     }
 
     private fun applyItem(item: StockItem) {
-        Toast.makeText(this, "Preparing wallpaper…", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, localized("Preparing wallpaper…"), Toast.LENGTH_SHORT).show()
         loadFullImageFile(item) { imageFile ->
             if (imageFile == null) {
-                Toast.makeText(this, "Image failed to load. Check your internet connection.", Toast.LENGTH_LONG).show()
+                Toast.makeText(this, localized("Image failed to load. Check your internet connection."), Toast.LENGTH_LONG).show()
                 return@loadFullImageFile
             }
             showApplyDestinationDialog(item, imageFile)
@@ -831,12 +831,12 @@ class StockActivity : Activity() {
 
     private fun showApplyDestinationDialog(item: StockItem, imageFile: File) {
         val destinations = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-            arrayOf("Home screen", "Lock screen", "Both")
+            arrayOf(localized("Home screen"), localized("Lock screen"), localized("Both"))
         } else {
             arrayOf("Home screen")
         }
         AlertDialog.Builder(this)
-            .setTitle("Apply wallpaper")
+            .setTitle(localized("Apply wallpaper"))
             .setItems(destinations) { _, which ->
                 try {
                     val manager = WallpaperManager.getInstance(this)
@@ -857,7 +857,7 @@ class StockActivity : Activity() {
                     Toast.makeText(this, "Failed to apply wallpaper: " + e.localizedMessage, Toast.LENGTH_LONG).show()
                 }
             }
-            .setNegativeButton("Cancel", null)
+            .setNegativeButton(localized("Cancel"), null)
             .show()
     }
 
@@ -867,12 +867,18 @@ class StockActivity : Activity() {
             gravity = Gravity.CENTER
             setPadding(dp(24), dp(24), dp(24), dp(24))
             addView(label(message, 16, ink, true))
-            addView(Button(this@StockActivity).apply { text = "Back"; setOnClickListener { finish() } })
+            addView(Button(this@StockActivity).apply { text = localized("Back"); setOnClickListener { finish() } })
         })
     }
 
+    private fun localized(value: String): String {
+        val language = getSharedPreferences("wallpaper_preferences", MODE_PRIVATE)
+            .getString("app_language", "en") ?: "en"
+        return AppTranslations.translate(value, language)
+    }
+
     private fun label(value: String, size: Int, color: Int, bold: Boolean) = TextView(this).apply {
-        text = value
+        text = localized(value)
         textSize = size.toFloat()
         setTextColor(color)
         if (bold) typeface = android.graphics.Typeface.DEFAULT_BOLD
