@@ -2580,9 +2580,10 @@ class MainActivity : Activity() {
             setPadding(0, 0, 0, dp(14))
             setOnClickListener {
                 val modes = arrayOf("Newest", "Oldest", "Name A-Z", "Name Z-A", "Largest first")
+                val modeLabels = modes.map { localized(it) }.toTypedArray()
                 AlertDialog.Builder(this@MainActivity)
                     .setTitle(localized("Sort downloads"))
-                     .setSingleChoiceItems(modes, modes.indexOf(downloadSortMode).coerceAtLeast(0)) { dialog, which ->
+                     .setSingleChoiceItems(modeLabels, modes.indexOf(downloadSortMode).coerceAtLeast(0)) { dialog, which ->
                         downloadSortMode = modes[which]
                         preferences.edit().putString("download_sort_mode", downloadSortMode).apply()
                         dialog.dismiss()
@@ -2592,7 +2593,7 @@ class MainActivity : Activity() {
             }
         })
         if (records.isNotEmpty()) {
-            root.addView(text(if (query.isBlank()) "Delete all downloads" else "Delete search results (" + records.size + ")", 14, if (darkMode) 0xffff8b8b.toInt() else 0xffc62828.toInt(), true).apply {
+            root.addView(text(if (query.isBlank()) localized("Delete all downloads") else localized("Delete search results") + " (" + records.size + ")", 14, if (darkMode) 0xffff8b8b.toInt() else 0xffc62828.toInt(), true).apply {
                 gravity = Gravity.END
                 setPadding(0, 0, 0, dp(12))
                 setOnClickListener {
