@@ -2367,7 +2367,7 @@ class MainActivity : Activity() {
             }
             .addOnFailureListener {
                 onComplete?.invoke()
-                Toast.makeText(this, "Failed to refresh wallpapers. Check your internet connection.", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, localized("Failed to refresh wallpapers. Check your internet connection."), Toast.LENGTH_SHORT).show()
             }
     }
 
@@ -2381,7 +2381,7 @@ class MainActivity : Activity() {
         try {
             startActivity(Intent.createChooser(sendIntent, "Share Ultra HD Wallpaper"))
         } catch (e: Exception) {
-            Toast.makeText(this, "Sharing is unavailable", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, localized("Unable to share wallpaper"), Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -2743,7 +2743,7 @@ class MainActivity : Activity() {
                             .setNegativeButton(localized("Cancel"), null)
                             .setPositiveButton(localized("Delete")) { _, _ ->
                                 if (imageFile.exists() && !imageFile.delete()) {
-                                    Toast.makeText(this@MainActivity, localized("Unable to delete file. Try again."), Toast.LENGTH_LONG).show()
+                                    Toast.makeText(this@MainActivity, localized("Some files could not be deleted"), Toast.LENGTH_LONG).show()
                                 } else {
                                     val updated = (preferences.getStringSet("download_records", emptySet()) ?: emptySet()).toMutableSet()
                                     updated.remove(record)
