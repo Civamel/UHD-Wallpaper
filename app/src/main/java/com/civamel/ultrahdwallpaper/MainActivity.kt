@@ -1756,7 +1756,7 @@ class MainActivity : Activity() {
         }
         AlertDialog.Builder(this)
             .setTitle(localized("Manage Cache"))
-            .setMessage(localized("Image cache details") + ":\\n" + details + "\\n\\n" + localized("Total:") + " " + formatCacheSize(total) + "\\n\\n" + localized("The cache contains temporary copies to speed up image loading. Downloaded files and catalog data will not be deleted."))
+            .setMessage(localized("Image cache details") + ":\n" + details + "\n\n" + localized("Total:") + " " + formatCacheSize(total) + "\n\n" + localized("The cache contains temporary copies to speed up image loading. Downloaded files and catalog data will not be deleted."))
             .setPositiveButton(localized("Clear cache")) { _, _ ->
                 AlertDialog.Builder(this)
                     .setTitle(localized("Confirmation"))
