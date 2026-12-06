@@ -1761,7 +1761,7 @@ class MainActivity : Activity() {
             .setPositiveButton(localized("Clear cache")) { _, _ ->
                 AlertDialog.Builder(this)
                     .setTitle(localized("Confirmation"))
-                    .setMessage("Clear all image cache (" + formatCacheSize(total) + ")? Wallpapers saved through Downloads will remain safe.")
+                    .setMessage(localized("Clear all image cache") + " (" + formatCacheSize(total) + ")? " + localized("Wallpapers saved through Downloads will remain safe."))
                     .setPositiveButton(localized("Yes, clear")) { _, _ ->
                         var removed = 0L
                         directories.forEach { (_, directory) ->
@@ -1777,7 +1777,7 @@ class MainActivity : Activity() {
                     .setNegativeButton(localized("Cancel"), null)
                     .show()
             }
-            .setNegativeButton("Tutup", null)
+            .setNegativeButton(localized("Tutup"), null)
             .show()
     }
 
@@ -2407,8 +2407,8 @@ class MainActivity : Activity() {
     private fun showProUnavailableDialog() {
         val labels = arrayOf("Bulanan", "Tahunan", "Lifetime")
         AlertDialog.Builder(this)
-            .setTitle("Get All Wallpaper Pro")
-            .setMessage("Pilih paket Pro. Harga dan ketersediaan ditampilkan oleh Google Play.")
+            .setTitle(localized("Get All Wallpaper Pro!"))
+            .setMessage(localized("Choose a Pro plan. Prices and availability are shown by Google Play."))
             .setItems(labels) { dialog, which ->
                 val id = proProductIds[which]
                 loadProProducts {
