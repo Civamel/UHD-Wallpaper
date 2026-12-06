@@ -2738,7 +2738,7 @@ class MainActivity : Activity() {
                     setOnClickListener {
                         AlertDialog.Builder(this@MainActivity)
                             .setTitle(localized("Delete download?"))
-                            .setMessage(localized("Wallpaper") + " \\"$title\\" " + localized("will be deleted from Downloads."))
+                            .setMessage(localized("Wallpaper") + " \"$title\" " + localized("will be deleted from Downloads."))
                             .setNegativeButton(localized("Cancel"), null)
                             .setPositiveButton(localized("Delete")) { _, _ ->
                                 if (imageFile.exists() && !imageFile.delete()) {
