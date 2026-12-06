@@ -1797,7 +1797,7 @@ class MainActivity : Activity() {
             override fun onDraw(canvas: Canvas) {
                 super.onDraw(canvas)
                 val current = movie ?: return
-                val scale = minOf(width.toFloat() / current.width().coerceAtLeast(1), height.toFloat() / current.height().coerceAtLeast(1)) * 0.82f
+                val scale = minOf(width.toFloat() / current.width().coerceAtLeast(1), height.toFloat() / current.height().coerceAtLeast(1))
                 val save = canvas.save()
                 canvas.translate((width - current.width() * scale) / 2f, (height - current.height() * scale) / 2f)
                 canvas.scale(scale, scale)
