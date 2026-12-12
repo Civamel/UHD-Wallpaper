@@ -41,8 +41,8 @@ import com.android.billingclient.api.PurchasesUpdatedListener
 
 class MainActivity : Activity() {
     // Add the separately created production AdMob IDs after the account owner provides them.
-    private val ADMOB_APP_ID = "ca-app-pub-8497758897094065~8774727457"
-    private val ADMOB_BANNER_ID = "ca-app-pub-8497758897094065/3522400771"
+    private val ADMOB_APP_ID = "ca-app-pub-3940256099942544~3347511713"
+    private val ADMOB_BANNER_ID = "ca-app-pub-3940256099942544/9214589741"
     // Replace these placeholder IDs with products created in Play Console before release.
     private val proProductIds = listOf("ultrahd_pro_monthly", "ultrahd_pro_yearly", "ultrahd_pro_lifetime")
     private val billingProducts = mutableMapOf<String, ProductDetails>()
@@ -240,6 +240,29 @@ class MainActivity : Activity() {
         "Tutup" -> "Close"
         else -> value
     }
+    private fun detectDeviceLanguage(): String {
+        val deviceLocale = resources.configuration.locales[0] ?: java.util.Locale.ENGLISH
+        val languageTag = deviceLocale.toLanguageTag()
+        supportedLanguages.firstOrNull { it.second.equals(languageTag, ignoreCase = true) }?.let {
+            return it.second
+        }
+
+        val language = deviceLocale.language.lowercase(java.util.Locale.ROOT)
+        val country = deviceLocale.country.uppercase(java.util.Locale.ROOT)
+        val regionalCode = when {
+            language == "pt" && country == "BR" -> "pt-BR"
+            language == "es" && country == "PA" -> "es-PA"
+            language == "es" && country == "AR" -> "es-AR"
+            else -> null
+        }
+        if (regionalCode != null && supportedLanguages.any { it.second == regionalCode }) {
+            return regionalCode
+        }
+        return supportedLanguages.firstOrNull {
+            it.second.equals(language, ignoreCase = true)
+        }?.second ?: "en"
+    }
+
     private fun showLanguagePicker() {
         val labels = supportedLanguages.map { it.first }.toTypedArray()
         val selected = supportedLanguages.indexOfFirst { it.second == appLanguage }.coerceAtLeast(0)
@@ -294,7 +317,12 @@ class MainActivity : Activity() {
         favorites.addAll(preferences.getStringSet("favorite_ids", emptySet()) ?: emptySet())
         legacyFavoriteTitles.addAll(preferences.getStringSet("favorite_titles", emptySet()) ?: emptySet())
         darkMode = preferences.getBoolean("dark_mode", false)
-        appLanguage = preferences.getString("app_language", "en") ?: "en"
+        val savedLanguage = preferences.getString("app_language", null)
+        appLanguage = savedLanguage?.takeIf { code -> supportedLanguages.any { it.second == code } }
+            ?: detectDeviceLanguage()
+        if (savedLanguage != appLanguage) {
+            preferences.edit().putString("app_language", appLanguage).apply()
+        }
         sortMode = preferences.getString("wallpaper_sort_mode", "Paling populer") ?: "Paling populer"
         downloadSortMode = preferences.getString("download_sort_mode", "Name A-Z") ?: "Name A-Z"
         selectedTab = preferences.getString("selected_wallpaper_tab", "Wallpaper") ?: "Wallpaper"
@@ -852,12 +880,12 @@ class MainActivity : Activity() {
             request,
             object : com.google.android.libraries.ads.mobile.sdk.common.AdLoadCallback<com.google.android.libraries.ads.mobile.sdk.banner.BannerAd> {
                 override fun onAdLoaded(ad: com.google.android.libraries.ads.mobile.sdk.banner.BannerAd) {
-                    android.util.Log.d("AdMob", "Production banner loaded")
+                    android.util.Log.d("AdMob", "Google test banner loaded")
                 }
 
                 override fun onAdFailedToLoad(adError: com.google.android.libraries.ads.mobile.sdk.common.LoadAdError) {
                     bannerAdRequested = false
-                    android.util.Log.w("AdMob", "Production banner failed: $adError")
+                    android.util.Log.w("AdMob", "Google test banner failed: $adError")
                 }
             }
         )
