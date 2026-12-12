@@ -1965,107 +1965,31 @@ class MainActivity : Activity() {
     }
 
 
-    private val recommendationTranslations = mapOf(
-        "id" to ("Rekomendasikan ke Teman" to "Jika Anda menyukai aplikasi kami, silakan rekomendasikan kepada teman-teman Anda~"),
-        "en" to ("Recommend to Friends" to "If you enjoy our app, please recommend it to your friends~"),
-        "ms" to ("Cadangkan kepada Rakan" to "Jika anda menyukai aplikasi kami, sila cadangkan kepada rakan-rakan anda~"),
-        "ar" to ("اقترح التطبيق على الأصدقاء" to "إذا أعجبك تطبيقنا، يُرجى اقتراحه على أصدقائك~"),
-        "bn" to ("বন্ধুদের সুপারিশ করুন" to "আপনি আমাদের অ্যাপ পছন্দ করলে বন্ধুদের কাছে সুপারিশ করুন~"),
-        "de" to ("Freunden empfehlen" to "Wenn Ihnen unsere App gefällt, empfehlen Sie sie bitte Ihren Freunden~"),
-        "es" to ("Recomendar a amigos" to "Si te gusta nuestra aplicación, recomiéndala a tus amigos~"),
-        "fil" to ("Irekomenda sa mga Kaibigan" to "Kung gusto mo ang aming app, irekomenda ito sa iyong mga kaibigan~"),
-        "fr" to ("Recommander à des amis" to "Si notre application vous plaît, recommandez-la à vos amis~"),
-        "hi" to ("दोस्तों को सुझाएं" to "अगर आपको हमारा ऐप पसंद है, तो इसे अपने दोस्तों को सुझाएं~"),
-        "it" to ("Consiglia agli amici" to "Se ti piace la nostra app, consigliala ai tuoi amici~"),
-        "ja" to ("友達におすすめ" to "アプリを気に入っていただけたら、ぜひ友達にもおすすめしてください~"),
-        "ko" to ("친구에게 추천하기" to "앱이 마음에 드신다면 친구들에게도 추천해 주세요~"),
-        "nl" to ("Aan vrienden aanbevelen" to "Vind je onze app leuk? Beveel deze dan aan bij je vrienden~"),
-        "pt" to ("Recomendar a amigos" to "Se você gosta do nosso aplicativo, recomende-o aos seus amigos~"),
-        "ru" to ("Порекомендовать друзьям" to "Если вам нравится наше приложение, порекомендуйте его друзьям~"),
-        "th" to ("แนะนำให้เพื่อน" to "หากคุณชอบแอปของเรา โปรดแนะนำให้เพื่อนของคุณ~"),
-        "tr" to ("Arkadaşlarına öner" to "Uygulamamızı beğendiyseniz arkadaşlarınıza önerin~"),
-        "vi" to ("Giới thiệu cho bạn bè" to "Nếu bạn thích ứng dụng của chúng tôi, hãy giới thiệu cho bạn bè nhé~"),
-        "zh" to ("推荐给朋友" to "如果您喜欢我们的应用，请推荐给您的朋友~")
+    private val recommendationMenuLabels = mapOf(
+        "id" to "Rekomendasi ke teman",
+        "en" to "Recommend to friends",
+        "ms" to "Cadangkan kepada rakan",
+        "ar" to "التوصية للأصدقاء",
+        "bn" to "বন্ধুদের কাছে সুপারিশ করুন",
+        "de" to "Freunden empfehlen",
+        "es" to "Recomendar a amigos",
+        "fil" to "Irekomenda sa mga kaibigan",
+        "fr" to "Recommander à des amis",
+        "hi" to "दोस्तों को सुझाएं",
+        "it" to "Consiglia agli amici",
+        "ja" to "友達におすすめ",
+        "ko" to "친구에게 추천하기",
+        "nl" to "Aan vrienden aanbevelen",
+        "pt" to "Recomendar a amigos",
+        "ru" to "Порекомендовать друзьям",
+        "th" to "แนะนำให้เพื่อน",
+        "tr" to "Arkadaşlarına öner",
+        "vi" to "Giới thiệu cho bạn bè",
+        "zh" to "推荐给朋友"
     )
 
-    private fun recommendationCopy(): Pair<String, String> =
-        recommendationTranslations[appLanguage.substringBefore("-")] ?: recommendationTranslations["en"]!!
-
-    private fun shareRecommendation() {
-        val appLink = ""
-        val message = if (appLink.isBlank()) "Ultra HD Wallpaper" else "Ultra HD Wallpaper\\n$appLink"
-        val sendIntent = Intent(Intent.ACTION_SEND).apply {
-            type = "text/plain"
-            putExtra(Intent.EXTRA_SUBJECT, recommendationCopy().first)
-            putExtra(Intent.EXTRA_TEXT, message)
-        }
-        try {
-            startActivity(Intent.createChooser(sendIntent, recommendationCopy().first))
-        } catch (_: Exception) {
-            Toast.makeText(this, localized("Unable to share wallpaper"), Toast.LENGTH_SHORT).show()
-        }
-    }
-
-    private fun showRecommendationDialog() {
-        val copy = recommendationCopy()
-        val panel = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER_HORIZONTAL
-            setPadding(dp(22), dp(8), dp(22), dp(24))
-            background = rounded(Color.WHITE, 28)
-        }
-        val close = TextView(this).apply {
-            text = "×"
-            textSize = 32f
-            setTextColor(0xff85858f.toInt())
-            gravity = Gravity.RIGHT or Gravity.CENTER_VERTICAL
-            setPadding(0, 0, dp(2), dp(2))
-            setOnClickListener { (tag as? AlertDialog)?.dismiss() }
-        }
-        panel.addView(close, LinearLayout.LayoutParams(-1, dp(44)))
-        val illustration = LinearLayout(this).apply {
-            gravity = Gravity.CENTER
-            background = rounded(0xffe5f4fc.toInt(), 24)
-        }
-        val peopleIcon = TextView(this).apply {
-            text = "♧"
-            textSize = 76f
-            gravity = Gravity.CENTER
-            setTextColor(0xff168fe5.toInt())
-        }
-        illustration.addView(peopleIcon, LinearLayout.LayoutParams(dp(190), dp(150)))
-        panel.addView(illustration)
-        panel.addView(space(22))
-        panel.addView(TextView(this).apply {
-            text = copy.second
-            textSize = 19f
-            setTextColor(Color.BLACK)
-            gravity = Gravity.CENTER
-            setLineSpacing(dp(3).toFloat(), 1f)
-        }, LinearLayout.LayoutParams(-1, -2))
-        panel.addView(space(28))
-        val recommend = TextView(this).apply {
-            text = copy.first
-            textSize = 18f
-            typeface = Typeface.DEFAULT_BOLD
-            setTextColor(Color.WHITE)
-            gravity = Gravity.CENTER
-            background = rounded(0xffe53935.toInt(), 22)
-            setPadding(dp(12), 0, dp(12), 0)
-        }
-        panel.addView(recommend, LinearLayout.LayoutParams(-1, dp(66)))
-        val dialog = AlertDialog.Builder(this).create()
-        close.tag = dialog
-        recommend.setOnClickListener {
-            dialog.dismiss()
-            shareRecommendation()
-        }
-        dialog.setView(panel)
-        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
-        dialog.show()
-        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
-        dialog.window?.setLayout((resources.displayMetrics.widthPixels - dp(40)), -2)
-    }
+    private fun recommendationMenuLabel(): String =
+        recommendationMenuLabels[appLanguage.substringBefore("-")] ?: recommendationMenuLabels["en"]!!
 
     private fun showSettings() {
         adminUiActive = false
@@ -2078,8 +2002,7 @@ class MainActivity : Activity() {
         root.addView(createSettingsPromoBanner(), LinearLayout.LayoutParams(-1, dp(92)).apply { bottomMargin = dp(12) })
         listOf(
             "bell-modern" to localized("Notifikasi"),"♡" to localized("Favorit"),"◷" to localized("Recently viewed"),"language-dual" to localized("Bahasa Aplikasi"),
-            "recommend-friends" to recommendationCopy().first,
-            "⇩" to localized("Unduh"),"share-arrow" to localized("Share Aplikasi"),"☆" to localized("Nilai kami"),"✉" to localized("Umpan Balik"),"cache-modern" to localized("Manage Cache")
+            "⇩" to localized("Unduh"),"share-arrow" to recommendationMenuLabel(),"☆" to localized("Nilai kami"),"✉" to localized("Umpan Balik"),"cache-modern" to localized("Manage Cache")
         ).forEach { (glyph,item) ->
             val row = LinearLayout(this@MainActivity).apply {
                 orientation = LinearLayout.HORIZONTAL
@@ -2089,7 +2012,6 @@ class MainActivity : Activity() {
                 setOnClickListener {
                     when {
                         glyph == "language-dual" -> showLanguagePicker()
-                        glyph == "recommend-friends" -> showRecommendationDialog()
                         glyph == "♡" -> showFavorites()
                         glyph == "◷" -> showRecentlyViewed()
                         glyph == "⇩" -> showDownloads()
@@ -2100,7 +2022,6 @@ class MainActivity : Activity() {
                         item.contains("Riwayat") -> showRecentlyViewed()
                         item.contains("Unduh") -> showDownloads()
                         item.contains("Manage Cache") -> showCacheManager()
-                        item.contains("Share Aplikasi") -> shareApplication()
                         item.contains("Umpan Balik") -> sendFeedback()
                         else -> Toast.makeText(this@MainActivity,item,Toast.LENGTH_SHORT).show()
                     }
