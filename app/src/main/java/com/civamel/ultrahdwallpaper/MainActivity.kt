@@ -41,8 +41,14 @@ import com.android.billingclient.api.PurchasesUpdatedListener
 
 class MainActivity : Activity() {
     // Add the separately created production AdMob IDs after the account owner provides them.
+    // Production IDs supplied by the owner; keep inactive while testing.
+    private val PRODUCTION_ADMOB_APP_ID = "ca-app-pub-8497758897094065~8774727457"
+    private val PRODUCTION_BANNER_ID = "ca-app-pub-8497758897094065/3522400771"
+    private val PRODUCTION_INTERSTITIAL_ID = "ca-app-pub-8497758897094065/8639953942"
+    // Official Google test IDs used by this build.
     private val ADMOB_APP_ID = "ca-app-pub-3940256099942544~3347511713"
     private val ADMOB_BANNER_ID = "ca-app-pub-3940256099942544/9214589741"
+    private val ADMOB_INTERSTITIAL_ID = "ca-app-pub-3940256099942544/1033173712"
     // Replace these placeholder IDs with products created in Play Console before release.
     private val proProductIds = listOf("ultrahd_pro_monthly", "ultrahd_pro_yearly", "ultrahd_pro_lifetime")
     private val billingProducts = mutableMapOf<String, ProductDetails>()
@@ -270,7 +276,10 @@ class MainActivity : Activity() {
             .setTitle(localized("Pilih Bahasa"))
             .setSingleChoiceItems(labels, selected) { dialog, which ->
                 appLanguage = supportedLanguages[which].second
-                preferences.edit().putString("app_language", appLanguage).apply()
+                preferences.edit()
+                    .putString("app_language", appLanguage)
+                    .putBoolean("app_language_manual", true)
+                    .apply()
                 dialog.dismiss()
                 buildHome()
             }
@@ -296,6 +305,8 @@ class MainActivity : Activity() {
     private var adsInitialized = false
     private var adsInitializationStarted = false
     private var bannerAdRequested = false
+    private var interstitialAdRequested = false
+    private var interstitialAd: com.google.android.libraries.ads.mobile.sdk.interstitial.InterstitialAd? = null
     private var bannerAdView: com.google.android.libraries.ads.mobile.sdk.banner.AdView? = null
     private var adminSelectedImage: Uri? = null
     private var adminImageLabel: TextView? = null
@@ -318,11 +329,20 @@ class MainActivity : Activity() {
         legacyFavoriteTitles.addAll(preferences.getStringSet("favorite_titles", emptySet()) ?: emptySet())
         darkMode = preferences.getBoolean("dark_mode", false)
         val savedLanguage = preferences.getString("app_language", null)
-        appLanguage = savedLanguage?.takeIf { code -> supportedLanguages.any { it.second == code } }
-            ?: detectDeviceLanguage()
-        if (savedLanguage != appLanguage) {
-            preferences.edit().putString("app_language", appLanguage).apply()
+        val validSavedLanguage = savedLanguage?.takeIf { code -> supportedLanguages.any { it.second == code } }
+        // Older builds wrote English as a default. Treat that legacy value as automatic,
+        // while preserving other existing saved choices as manual selections.
+        val legacyManualChoice = validSavedLanguage != null && validSavedLanguage != "en"
+        val manualLanguage = preferences.getBoolean("app_language_manual", legacyManualChoice)
+        appLanguage = if (manualLanguage && validSavedLanguage != null) {
+            validSavedLanguage
+        } else {
+            detectDeviceLanguage()
         }
+        preferences.edit()
+            .putString("app_language", appLanguage)
+            .putBoolean("app_language_manual", manualLanguage && validSavedLanguage != null)
+            .apply()
         sortMode = preferences.getString("wallpaper_sort_mode", "Paling populer") ?: "Paling populer"
         downloadSortMode = preferences.getString("download_sort_mode", "Name A-Z") ?: "Name A-Z"
         selectedTab = preferences.getString("selected_wallpaper_tab", "Wallpaper") ?: "Wallpaper"
@@ -861,6 +881,7 @@ class MainActivity : Activity() {
                     runOnUiThread {
                         adsInitialized = true
                         bannerAdView?.let { loadBannerAd(it) }
+                        loadInterstitialAd()
                     }
                 }
             } catch (error: Exception) {
@@ -874,7 +895,9 @@ class MainActivity : Activity() {
         val widthDp = (resources.displayMetrics.widthPixels / resources.displayMetrics.density).toInt()
         if (widthDp <= 0) return
         bannerAdRequested = true
-        val adSize = com.google.android.libraries.ads.mobile.sdk.banner.AdSize.getLargeAnchoredAdaptiveBannerAdSize(this, widthDp)
+        val largeAdSize = com.google.android.libraries.ads.mobile.sdk.banner.AdSize.getLargeAnchoredAdaptiveBannerAdSize(this, widthDp)
+        val reducedHeightDp = (largeAdSize.height * 0.6f).toInt().coerceAtLeast(32)
+        val adSize = com.google.android.libraries.ads.mobile.sdk.banner.AdSize.getInlineAdaptiveBannerAdSize(widthDp, reducedHeightDp)
         val request = com.google.android.libraries.ads.mobile.sdk.banner.BannerAdRequest.Builder(ADMOB_BANNER_ID, adSize).build()
         adView.loadAd(
             request,
@@ -889,6 +912,54 @@ class MainActivity : Activity() {
                 }
             }
         )
+    }
+
+    private fun loadInterstitialAd() {
+        if (!adsInitialized || interstitialAdRequested || interstitialAd != null || isFinishing || isDestroyed) return
+        interstitialAdRequested = true
+        val request = com.google.android.libraries.ads.mobile.sdk.common.AdRequest.Builder(ADMOB_INTERSTITIAL_ID).build()
+        com.google.android.libraries.ads.mobile.sdk.interstitial.InterstitialAd.load(
+            request,
+            object : com.google.android.libraries.ads.mobile.sdk.common.AdLoadCallback<com.google.android.libraries.ads.mobile.sdk.interstitial.InterstitialAd> {
+                override fun onAdLoaded(ad: com.google.android.libraries.ads.mobile.sdk.interstitial.InterstitialAd) {
+                    interstitialAdRequested = false
+                    interstitialAd = ad
+                    ad.adEventCallback = object : com.google.android.libraries.ads.mobile.sdk.interstitial.InterstitialAdEventCallback {
+                        override fun onAdDismissedFullScreenContent() {
+                            interstitialAd = null
+                            loadInterstitialAd()
+                        }
+
+                        override fun onAdFailedToShowFullScreenContent(error: com.google.android.libraries.ads.mobile.sdk.common.FullScreenContentError) {
+                            interstitialAd = null
+                            android.util.Log.w("AdMob", "Test interstitial failed to show: $error")
+                            loadInterstitialAd()
+                        }
+                    }
+                    android.util.Log.d("AdMob", "Google test interstitial loaded")
+                }
+
+                override fun onAdFailedToLoad(adError: com.google.android.libraries.ads.mobile.sdk.common.LoadAdError) {
+                    interstitialAdRequested = false
+                    interstitialAd = null
+                    android.util.Log.w("AdMob", "Google test interstitial failed to load: $adError")
+                }
+            }
+        )
+    }
+
+    private fun showInterstitialAfterWallpaperApplied() {
+        Handler(Looper.getMainLooper()).postDelayed({
+            if (isFinishing || isDestroyed) return@postDelayed
+            val ad = interstitialAd
+            if (ad != null) {
+                interstitialAd = null
+                ad.show(this@MainActivity)
+            } else {
+                android.util.Log.d("AdMob", "Interstitial not ready; wallpaper flow continues without interruption")
+                loadInterstitialAd()
+            }
+        }, 2000L)
     }
 
     private fun releaseBannerAd() {
@@ -1740,8 +1811,10 @@ class MainActivity : Activity() {
                         manager.setBitmap(bitmap)
                     }
                     runOnUiThread {
-                        if (!isFinishing && !isDestroyed) Toast.makeText(this@MainActivity,
-                            "Wallpaper applied successfully", Toast.LENGTH_LONG).show()
+                        if (!isFinishing && !isDestroyed) {
+                            Toast.makeText(this@MainActivity, "Wallpaper applied successfully", Toast.LENGTH_SHORT).show()
+                            showInterstitialAfterWallpaperApplied()
+                        }
                     }
                 } catch (e: Exception) {
                     runOnUiThread {
@@ -2825,7 +2898,10 @@ class MainActivity : Activity() {
                     } else {
                         manager.setBitmap(bitmap)
                     }
-                    runOnUiThread { Toast.makeText(this@MainActivity, localized("Wallpaper applied successfully"), Toast.LENGTH_LONG).show() }
+                    runOnUiThread {
+                        Toast.makeText(this@MainActivity, localized("Wallpaper applied successfully"), Toast.LENGTH_SHORT).show()
+                        showInterstitialAfterWallpaperApplied()
+                    }
                 } catch (e: Exception) {
                     runOnUiThread { Toast.makeText(this@MainActivity, localized("Failed to apply wallpaper: ") + (e.localizedMessage ?: "error"), Toast.LENGTH_LONG).show() }
                 } finally { bitmap?.recycle() }
