@@ -43,7 +43,7 @@ class MainActivity : Activity() {
     // Add the separately created production AdMob IDs after the account owner provides them.
     // Production IDs supplied by the owner; keep inactive while testing.
     private val PRODUCTION_ADMOB_APP_ID = "ca-app-pub-8497758897094065~8774727457"
-    private val PRODUCTION_BANNER_ID = "ca-app-pub-8497758897094065/3522400771"
+    private val PRODUCTION_BANNER_ID = "ca-app-pub-8497758897094065/7339635517"
     private val PRODUCTION_INTERSTITIAL_ID = "ca-app-pub-8497758897094065/8639953942"
     // Official Google test IDs used by this build.
     private val ADMOB_APP_ID = "ca-app-pub-3940256099942544~3347511713"
