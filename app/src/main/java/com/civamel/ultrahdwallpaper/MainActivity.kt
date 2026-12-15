@@ -157,6 +157,7 @@ class MainActivity : Activity() {
     private var catalogPage = 0
     private val slideHandler = Handler(Looper.getMainLooper())
     private var categorySlideRunnable: Runnable? = null
+    private var settingsPromoRunnable: Runnable? = null
     private var downloadSortMode = "Name A-Z"
     private var downloadsSearchQuery = ""
     private var downloadSelectionMode = false
@@ -973,6 +974,8 @@ class MainActivity : Activity() {
     override fun onDestroy() {
         categorySlideRunnable?.let { slideHandler.removeCallbacks(it) }
         categorySlideRunnable = null
+        settingsPromoRunnable?.let { slideHandler.removeCallbacks(it) }
+        settingsPromoRunnable = null
         releaseBannerAd()
         super.onDestroy()
     }
@@ -1884,86 +1887,179 @@ class MainActivity : Activity() {
     private fun settingsIcon(glyph: String, size: Int): View = modernIcon(glyph, size)
 
     private fun createSettingsPromoBanner(): View {
-        val gifUrl = "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEg6Ia8hiaglZ_T1D8pMwEbKvQkFKVSO1hAZLulQ8rToLCW44iLA4ibQOuxtlu4eIsy5bvIOq7k1cpRRr0X7Xz1ldrAt4Vim1ljpcAWRZmaqIYgThidqDXIZVinj6oZ3RY2upM-gj82i_FDJQKbxSJdb8NvF5-dqtJY-bdHFlJ4GTyz1OORf3-a0tHskaPc/s1280/FlexNote_Blogger_optimized_2x.gif"
-        val playStoreUrl = ""
-        val cacheFile = File(cacheDir, "settings_promo_banner.gif")
+        data class PromoBanner(
+            val title: String,
+            val description: String,
+            val logo: String,
+            val packageId: String,
+            val rating: String,
+            val size: String
+        )
+
+        val banners = listOf(
+            PromoBanner("Flex Note", "Catat ide, tugas, dan hal penting dengan mudah dalam satu aplikasi. Kelola catatan harian secara praktis agar tidak ada inspirasi yang terlewat.", "Logo FlexNote.png", "com.civamel.flexnote", "4,6", "18 MB"),
+            PromoBanner("Target Menabung", "Raih impian finansial dengan menetapkan target menabung yang jelas. Pantau progres tabungan dan nikmati setiap langkah menuju tujuan.", "Logo Target Menabung.png", "com.target.menabung", "4,7", "20 MB"),
+            PromoBanner("StokPro", "Kelola stok barang dengan lebih praktis dan terorganisir. Pantau persediaan dan catat perubahan stok.", "Logo StokPro.png", "com.andalan.stokpro", "4,5", "30 MB"),
+            PromoBanner("TikSave Downloader Tiktok no Watermark", "Unduh video TikTok dengan mudah dan praktis tanpa watermark. Simpan video untuk ditonton kapan saja, langsung dari perangkat Anda.", "FINISH-logo-Tiksave.png", "com.midas303.ttdownloader", "4,9", "20 MB"),
+            PromoBanner("Omset Penjualan", "Kelola penjualan dan pantau omzet usaha dengan lebih mudah. Catat transaksi dan pantau perkembangan bisnis.", "Logo Omset Penjualan.png", "id.omsetpenjualan", "4,8", "17 MB"),
+            PromoBanner("4Save Downloader Tanpa Watermark", "Satu aplikasi untuk mengunduh video dari TikTok, Facebook, YouTube, dan Instagram. Praktis, mudah digunakan, dan membantu menyimpan video favorit dalam satu tempat.", "Final logo 4save.png", "com.foursave.download", "4,8", "25,7 MB")
+        )
+
+        val rotationInterval = 3L * 60L * 60L * 1000L
+        val now = System.currentTimeMillis()
+        var selectedIndex = preferences.getInt("settings_promo_index", 0).coerceIn(0, banners.lastIndex)
+        var lastRotation = preferences.getLong("settings_promo_last_rotation", now)
+        if (lastRotation <= 0L || lastRotation > now) lastRotation = now
+        val elapsedIntervals = ((now - lastRotation) / rotationInterval).toInt()
+        if (elapsedIntervals > 0) {
+            selectedIndex = (selectedIndex + elapsedIntervals) % banners.size
+            lastRotation += elapsedIntervals * rotationInterval
+            preferences.edit().putInt("settings_promo_index", selectedIndex)
+                .putLong("settings_promo_last_rotation", lastRotation).apply()
+        } else if (!preferences.contains("settings_promo_last_rotation")) {
+            preferences.edit().putLong("settings_promo_last_rotation", now).apply()
+        }
+
         val frame = FrameLayout(this@MainActivity).apply {
-            background = rounded(if (darkMode) 0xff202127.toInt() else 0xfff1f3f7.toInt(), 12)
+            background = rounded(if (darkMode) 0xff202127.toInt() else 0xfff5f5f7.toInt(), 14)
             clipToOutline = true
         }
-        val gifView = object : View(this@MainActivity) {
-            private val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
-            private var movie: Movie? = null
-            fun setMovie(value: Movie?) { movie = value; invalidate() }
-            override fun onDraw(canvas: Canvas) {
-                super.onDraw(canvas)
-                val current = movie ?: return
-                val scale = minOf(width.toFloat() / current.width().coerceAtLeast(1), height.toFloat() / current.height().coerceAtLeast(1))
-                val save = canvas.save()
-                canvas.translate((width - current.width() * scale) / 2f, (height - current.height() * scale) / 2f)
-                canvas.scale(scale, scale)
-                val duration = current.duration().takeIf { it > 0 } ?: 1000
-                current.setTime((android.os.SystemClock.uptimeMillis() % duration).toInt())
-                current.draw(canvas, 0f, 0f, paint)
-                canvas.restoreToCount(save)
-                postInvalidateDelayed(40)
-            }
+        val row = LinearLayout(this@MainActivity).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(8), dp(5), dp(8), dp(5))
         }
-        frame.addView(gifView, FrameLayout.LayoutParams(-1, -1))
+        frame.addView(row, FrameLayout.LayoutParams(-1, -1))
+
+        val logoColumn = LinearLayout(this@MainActivity).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+        }
+        val appLogo = ImageView(this@MainActivity).apply {
+            scaleType = ImageView.ScaleType.FIT_CENTER
+            contentDescription = "Logo aplikasi"
+        }
+        logoColumn.addView(appLogo, LinearLayout.LayoutParams(dp(46), dp(46)))
+        val storeMeta = LinearLayout(this@MainActivity).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+        }
+        val storeIcon = ImageView(this@MainActivity).apply {
+            scaleType = ImageView.ScaleType.FIT_CENTER
+            contentDescription = "Google Play"
+            setImageBitmap(assets.open("promo/Logo-Play-Store.png").use { BitmapFactory.decodeStream(it) })
+        }
+        storeMeta.addView(storeIcon, LinearLayout.LayoutParams(dp(12), dp(12)))
+        val metaText = TextView(this@MainActivity).apply {
+            textSize = 8.5f
+            setTextColor(if (darkMode) 0xffeeeeee.toInt() else 0xff303036.toInt())
+            typeface = Typeface.DEFAULT_BOLD
+            maxLines = 1
+            includeFontPadding = false
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        storeMeta.addView(metaText, LinearLayout.LayoutParams(-2, dp(14)).apply { leftMargin = dp(3) })
+        logoColumn.addView(storeMeta, LinearLayout.LayoutParams(-1, dp(15)).apply { topMargin = dp(2) })
+        row.addView(logoColumn, LinearLayout.LayoutParams(dp(82), -2))
+
+        val textColumn = LinearLayout(this@MainActivity).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(7), 0, dp(4), 0)
+        }
+        val title = TextView(this@MainActivity).apply {
+            textSize = 13f
+            setTextColor(if (darkMode) Color.WHITE else Color.BLACK)
+            typeface = Typeface.DEFAULT_BOLD
+            maxLines = 1
+            ellipsize = android.text.TextUtils.TruncateAt.END
+            includeFontPadding = false
+        }
+        val description = TextView(this@MainActivity).apply {
+            textSize = 10.5f
+            setTextColor(if (darkMode) 0xffc5c5ca.toInt() else 0xff77777d.toInt())
+            maxLines = 2
+            ellipsize = android.text.TextUtils.TruncateAt.END
+            includeFontPadding = false
+            setLineSpacing(0f, 1.0f)
+        }
+        textColumn.addView(title, LinearLayout.LayoutParams(-1, -2))
+        textColumn.addView(description, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4) })
+        row.addView(textColumn, LinearLayout.LayoutParams(0, -1, 1f))
+
         val install = TextView(this@MainActivity).apply {
             text = "Install"
             textSize = 13f
             setTextColor(Color.WHITE)
             gravity = Gravity.CENTER
             isAllCaps = false
-            setPadding(dp(14), 0, dp(14), 0)
-            background = rounded(0xffe53935.toInt(), 12)
-            elevation = dp(2).toFloat()
+            typeface = Typeface.DEFAULT_BOLD
+            setPadding(dp(9), 0, dp(9), 0)
+            background = rounded(0xffe53962.toInt(), 12)
+            minWidth = dp(66)
+            elevation = dp(1).toFloat()
             setOnClickListener {
-                if (playStoreUrl.isNotBlank()) {
-                    runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(playStoreUrl))) }
+                val packageId = banners[selectedIndex].packageId
+                try {
+                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=" + packageId)))
+                } catch (_: Exception) {
+                    runCatching {
+                        startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=" + packageId)))
+                    }
                 }
             }
         }
-        frame.addView(install, FrameLayout.LayoutParams(-2, dp(34), Gravity.BOTTOM or Gravity.END).apply {
-            setMargins(0, 0, dp(8), dp(8))
-        })
-        if (cacheFile.isFile && cacheFile.length() > 0L) {
-            runCatching { gifView.setMovie(Movie.decodeFile(cacheFile.absolutePath)) }
-        } else {
-            imageExecutor.execute {
-                var connection: HttpURLConnection? = null
-                try {
-                    connection = (URL(gifUrl).openConnection() as HttpURLConnection).apply {
-                        connectTimeout = 15000
-                        readTimeout = 20000
-                        instanceFollowRedirects = true
+        row.addView(install, LinearLayout.LayoutParams(dp(70), dp(36)))
+
+        fun renderBanner(index: Int) {
+            selectedIndex = (index + banners.size) % banners.size
+            val banner = banners[selectedIndex]
+            title.text = banner.title
+            description.text = banner.description
+            metaText.text = banner.rating + " ⭐ " + banner.size
+            runCatching {
+                appLogo.setImageBitmap(assets.open("promo/" + banner.logo).use { BitmapFactory.decodeStream(it) })
+            }.onFailure {
+                appLogo.setImageDrawable(null)
+                android.util.Log.w("SettingsPromo", "Logo missing: " + banner.logo, it)
+            }
+            preferences.edit().putInt("settings_promo_index", selectedIndex).apply()
+        }
+        renderBanner(selectedIndex)
+
+        var touchStartX = 0f
+        frame.setOnTouchListener { _, event ->
+            when (event.actionMasked) {
+                android.view.MotionEvent.ACTION_DOWN -> {
+                    touchStartX = event.x
+                    true
+                }
+                android.view.MotionEvent.ACTION_UP -> {
+                    val distance = event.x - touchStartX
+                    if (kotlin.math.abs(distance) >= dp(28)) {
+                        renderBanner(if (distance < 0) selectedIndex + 1 else selectedIndex - 1)
                     }
-                    if (connection.responseCode !in 200..299) throw IllegalStateException("HTTP " + connection.responseCode)
-                    if (connection.contentLengthLong > 12L * 1024L * 1024L) throw IllegalStateException("GIF too large")
-                    val temp = File(cacheDir, "settings_promo_banner.tmp")
-                    connection.inputStream.use { input -> FileOutputStream(temp).use { output ->
-                        val buffer = ByteArray(8192)
-                        var total = 0L
-                        while (true) {
-                            val count = input.read(buffer)
-                            if (count < 0) break
-                            total += count
-                            if (total > 12L * 1024L * 1024L) throw IllegalStateException("GIF too large")
-                            output.write(buffer, 0, count)
-                        }
-                    } }
-                    if (temp.renameTo(cacheFile)) {
-                        val decoded = Movie.decodeFile(cacheFile.absolutePath)
-                        runOnUiThread { if (!isFinishing && !isDestroyed) gifView.setMovie(decoded) }
-                    } else temp.delete()
-                } catch (_: Exception) {
-                } finally { connection?.disconnect() }
+                    true
+                }
+                android.view.MotionEvent.ACTION_CANCEL -> true
+                else -> true
             }
         }
+
+        settingsPromoRunnable?.let { slideHandler.removeCallbacks(it) }
+        val rotation = object : Runnable {
+            override fun run() {
+                if (isFinishing || isDestroyed) return
+                renderBanner(selectedIndex + 1)
+                preferences.edit().putLong("settings_promo_last_rotation", System.currentTimeMillis()).apply()
+                slideHandler.postDelayed(this, rotationInterval)
+            }
+        }
+        settingsPromoRunnable = rotation
+        val nextRotationIn = (rotationInterval - (now - lastRotation)).coerceIn(1L, rotationInterval)
+        slideHandler.postDelayed(rotation, nextRotationIn)
         return frame
     }
-
 
     private val recommendationMenuLabels = mapOf(
         "id" to "Rekomendasi ke teman",
