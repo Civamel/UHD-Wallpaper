@@ -1964,11 +1964,11 @@ class MainActivity : Activity() {
 
         val textColumn = LinearLayout(this@MainActivity).apply {
             orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(7), 0, dp(4), 0)
+            gravity = Gravity.TOP
+            setPadding(dp(7), dp(3), dp(4), 0)
         }
         val title = TextView(this@MainActivity).apply {
-            textSize = 13f
+            textSize = 13.5f
             setTextColor(if (darkMode) Color.WHITE else Color.BLACK)
             typeface = Typeface.DEFAULT_BOLD
             maxLines = 1
@@ -1978,7 +1978,7 @@ class MainActivity : Activity() {
         val description = TextView(this@MainActivity).apply {
             textSize = 10.5f
             setTextColor(if (darkMode) 0xffc5c5ca.toInt() else 0xff77777d.toInt())
-            maxLines = 2
+            maxLines = 3
             ellipsize = android.text.TextUtils.TruncateAt.END
             includeFontPadding = false
             setLineSpacing(0f, 1.0f)
@@ -2095,7 +2095,7 @@ class MainActivity : Activity() {
         val root=LinearLayout(this@MainActivity).apply { orientation=LinearLayout.VERTICAL; setBackgroundColor(settingsBg); setPadding(dp(22),dp(22),dp(22),dp(12)) }
         root.addView(text("‹   " + localized("Pengaturan"),22,settingsText,true).apply { setOnClickListener { buildHome() } })
         root.addView(space(28)); root.addView(text(localized("Pengaturan"),24,settingsText,true)); root.addView(space(12))
-        root.addView(createSettingsPromoBanner(), LinearLayout.LayoutParams(-1, dp(92)).apply { bottomMargin = dp(12) })
+        root.addView(createSettingsPromoBanner(), LinearLayout.LayoutParams(-1, dp(96)).apply { bottomMargin = dp(12) })
         listOf(
             "bell-modern" to localized("Notifikasi"),"♡" to localized("Favorit"),"◷" to localized("Recently viewed"),"language-dual" to localized("Bahasa Aplikasi"),
             "⇩" to localized("Unduh"),"share-arrow" to recommendationMenuLabel(),"☆" to localized("Nilai kami"),"✉" to localized("Umpan Balik"),"cache-modern" to localized("Manage Cache")
