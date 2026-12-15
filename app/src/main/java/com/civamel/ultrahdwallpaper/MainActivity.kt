@@ -1905,7 +1905,7 @@ class MainActivity : Activity() {
             PromoBanner("4Save Downloader Tanpa Watermark", "Satu aplikasi untuk mengunduh video dari TikTok, Facebook, YouTube, dan Instagram. Praktis, mudah digunakan, dan membantu menyimpan video favorit dalam satu tempat.", "Final logo 4save.png", "com.foursave.download", "4,8", "25,7 MB")
         )
 
-        val rotationInterval = 3L * 60L * 60L * 1000L
+        val rotationInterval = 10L * 1000L
         val now = System.currentTimeMillis()
         var selectedIndex = preferences.getInt("settings_promo_index", 0).coerceIn(0, banners.lastIndex)
         var lastRotation = preferences.getLong("settings_promo_last_rotation", now)
@@ -2011,8 +2011,15 @@ class MainActivity : Activity() {
         }
         row.addView(install, LinearLayout.LayoutParams(dp(70), dp(36)))
 
-        fun renderBanner(index: Int) {
+        fun renderBanner(index: Int, animate: Boolean = false) {
+            val previousIndex = selectedIndex
             selectedIndex = (index + banners.size) % banners.size
+            if (animate) {
+                frame.animate().cancel()
+                val forward = (selectedIndex - previousIndex + banners.size) % banners.size == 1
+                frame.translationX = if (forward) dp(18).toFloat() else -dp(18).toFloat()
+                frame.alpha = 0.55f
+            }
             val banner = banners[selectedIndex]
             title.text = banner.title
             description.text = banner.description
@@ -2024,6 +2031,12 @@ class MainActivity : Activity() {
                 android.util.Log.w("SettingsPromo", "Logo missing: " + banner.logo, it)
             }
             preferences.edit().putInt("settings_promo_index", selectedIndex).apply()
+            if (animate) {
+                frame.animate().translationX(0f).alpha(1f)
+                    .setDuration(260L)
+                    .setInterpolator(android.view.animation.DecelerateInterpolator())
+                    .start()
+            }
         }
         renderBanner(selectedIndex)
 
@@ -2037,7 +2050,7 @@ class MainActivity : Activity() {
                 android.view.MotionEvent.ACTION_UP -> {
                     val distance = event.x - touchStartX
                     if (kotlin.math.abs(distance) >= dp(28)) {
-                        renderBanner(if (distance < 0) selectedIndex + 1 else selectedIndex - 1)
+                        renderBanner(if (distance < 0) selectedIndex + 1 else selectedIndex - 1, animate = true)
                     }
                     true
                 }
@@ -2050,7 +2063,7 @@ class MainActivity : Activity() {
         val rotation = object : Runnable {
             override fun run() {
                 if (isFinishing || isDestroyed) return
-                renderBanner(selectedIndex + 1)
+                renderBanner(selectedIndex + 1, animate = true)
                 preferences.edit().putLong("settings_promo_last_rotation", System.currentTimeMillis()).apply()
                 slideHandler.postDelayed(this, rotationInterval)
             }
