@@ -138,7 +138,7 @@ fun MoreAppsSection(languageIndex: Int, onClose: () -> Unit) {
                     }
                     snapshot == null -> state = MoreAppsState(loading = false, error = "Firebase tidak mengirim data. Periksa koneksi internet.")
                     snapshot.metadata.isFromCache && snapshot.isEmpty -> {
-                        android.util.Log.d("FlexNoteMoreApps", "Empty cached snapshot; waiting for server data")
+                        android.util.Log.d("UltraHDMoreApps", "Empty cached snapshot; waiting for server data")
                     }
                     else -> {
                         val items = snapshot.documents.map { document ->
@@ -162,7 +162,7 @@ fun MoreAppsSection(languageIndex: Int, onClose: () -> Unit) {
                             )
                         }.sortedWith(compareBy<MoreAppItem> { it.order }.thenBy { it.name.lowercase() })
                         state = MoreAppsState(items = items, loading = false)
-                        android.util.Log.d("FlexNoteMoreApps", "Firestore project=moreapp-civamel collection=apps documents=${snapshot.size()} fromCache=${snapshot.metadata.isFromCache}")
+                        android.util.Log.d("UltraHDMoreApps", "Firestore project=moreapp-civamel collection=apps documents=${snapshot.size()} fromCache=${snapshot.metadata.isFromCache}")
                     }
                 }
             }
