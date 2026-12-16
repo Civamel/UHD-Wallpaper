@@ -248,32 +248,26 @@ class MainActivity : Activity() {
         else -> value
     }
     private fun detectDeviceLanguage(): String {
-        // Read the Android system locale first, then the app configuration as a fallback.
-        // Do not rely on the app's resource default, which can remain English on first launch.
-        val systemLocale = if (Build.VERSION.SDK_INT >= 24) {
+        // Use only Android's system locale. Never let the app's resource locale
+        // override device language or turn a stale English resource default into a choice.
+        val deviceLocale = if (Build.VERSION.SDK_INT >= 24) {
             android.os.LocaleList.getDefault().get(0)
         } else {
             java.util.Locale.getDefault()
-        } ?: resources.configuration.locales[0] ?: java.util.Locale.ENGLISH
-        val configuredLocale = resources.configuration.locales[0]
-        val candidates = listOfNotNull(systemLocale, configuredLocale, java.util.Locale.getDefault())
-        for (deviceLocale in candidates) {
-            val language = deviceLocale.language.lowercase(java.util.Locale.ROOT)
-            val country = deviceLocale.country.uppercase(java.util.Locale.ROOT)
-            val regionalCode = when {
-                language == "pt" && country == "BR" -> "pt-BR"
-                language == "es" && country == "PA" -> "es-PA"
-                language == "es" && country == "AR" -> "es-AR"
-                else -> null
-            }
-            if (regionalCode != null && supportedLanguages.any { it.second == regionalCode }) {
-                return regionalCode
-            }
-            supportedLanguages.firstOrNull {
-                it.second.equals(language, ignoreCase = true)
-            }?.second?.let { return it }
+        } ?: java.util.Locale.ENGLISH
+
+        val language = deviceLocale.language.lowercase(java.util.Locale.ROOT)
+        val country = deviceLocale.country.uppercase(java.util.Locale.ROOT)
+        val regionalCode = when {
+            language == "pt" && country == "BR" -> "pt-BR"
+            language == "es" && country == "PA" -> "es-PA"
+            language == "es" && country == "AR" -> "es-AR"
+            else -> null
         }
-        return "en"
+
+        return regionalCode?.takeIf { code -> supportedLanguages.any { it.second == code } }
+            ?: supportedLanguages.firstOrNull { it.second.equals(language, ignoreCase = true) }?.second
+            ?: "en"
     }
 
     private fun automaticLanguageLabel(): String = when (appLanguage.substringBefore("-")) {
