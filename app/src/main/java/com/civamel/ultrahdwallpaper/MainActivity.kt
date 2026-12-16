@@ -1921,7 +1921,7 @@ class MainActivity : Activity() {
         }
 
         val frame = FrameLayout(this@MainActivity).apply {
-            background = rounded(if (darkMode) 0xff202127.toInt() else 0xfff5f5f7.toInt(), 14)
+            background = rounded(Color.BLACK, 14)
             clipToOutline = true
         }
         val row = LinearLayout(this@MainActivity).apply {
@@ -2110,8 +2110,8 @@ class MainActivity : Activity() {
         root.addView(space(28)); root.addView(text(localized("Pengaturan"),24,settingsText,true)); root.addView(space(12))
         root.addView(createSettingsPromoBanner(), LinearLayout.LayoutParams(-1, dp(96)).apply { bottomMargin = dp(12) })
         listOf(
-            "bell-modern" to localized("Notifikasi"),"♡" to localized("Favorit"),"◷" to localized("Recently viewed"),"language-dual" to localized("Bahasa Aplikasi"),
-            "⇩" to localized("Unduh"),"share-arrow" to recommendationMenuLabel(),"☆" to localized("Nilai kami"),"✉" to localized("Umpan Balik"),"cache-modern" to localized("Manage Cache")
+            "♡" to localized("Favorit"),"◷" to localized("Recently viewed"),"language-dual" to localized("Bahasa Aplikasi"),
+            "⇩" to localized("Unduh"),"share-arrow" to recommendationMenuLabel(),"☆" to localized("Nilai kami"),"cache-modern" to localized("Manage Cache")
         ).forEach { (glyph,item) ->
             val row = LinearLayout(this@MainActivity).apply {
                 orientation = LinearLayout.HORIZONTAL
