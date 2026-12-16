@@ -2022,7 +2022,7 @@ class MainActivity : Activity() {
             }
             val banner = banners[selectedIndex]
             title.text = banner.title
-            description.text = banner.description
+            description.text = SettingsPromoTranslations.description(appLanguage, selectedIndex)
             metaText.text = banner.rating + " ⭐ " + banner.size
             runCatching {
                 appLogo.setImageBitmap(assets.open("promo/" + banner.logo).use { BitmapFactory.decodeStream(it) })
