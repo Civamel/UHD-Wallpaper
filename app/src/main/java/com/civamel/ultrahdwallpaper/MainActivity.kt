@@ -276,17 +276,37 @@ class MainActivity : Activity() {
         return "en"
     }
 
+    private fun automaticLanguageLabel(): String = when (appLanguage.substringBefore("-")) {
+        "id" -> "Otomatis (bahasa perangkat)"
+        "es" -> "Automático (idioma del dispositivo)"
+        "fr" -> "Automatique (langue de l'appareil)"
+        "de" -> "Automatisch (Gerätesprache)"
+        "pt" -> "Automático (idioma do dispositivo)"
+        "zh" -> "自动（设备语言）"
+        "ja" -> "自動（端末の言語）"
+        else -> "Automatic (device language)"
+    }
+
     private fun showLanguagePicker() {
-        val labels = supportedLanguages.map { it.first }.toTypedArray()
-        val selected = supportedLanguages.indexOfFirst { it.second == appLanguage }.coerceAtLeast(0)
+        val labels = (listOf("🌐 " + automaticLanguageLabel()) + supportedLanguages.map { it.first }).toTypedArray()
+        val isManualLanguage = preferences.getBoolean("app_language_manual", false)
+        val selected = if (!isManualLanguage) 0 else supportedLanguages.indexOfFirst { it.second == appLanguage }.let { if (it < 0) 0 else it + 1 }
         AlertDialog.Builder(this)
             .setTitle(localized("Pilih Bahasa"))
             .setSingleChoiceItems(labels, selected) { dialog, which ->
-                appLanguage = supportedLanguages[which].second
-                preferences.edit()
-                    .putString("app_language", appLanguage)
-                    .putBoolean("app_language_manual", true)
-                    .apply()
+                if (which == 0) {
+                    appLanguage = detectDeviceLanguage()
+                    preferences.edit()
+                        .putString("app_language", appLanguage)
+                        .putBoolean("app_language_manual", false)
+                        .apply()
+                } else {
+                    appLanguage = supportedLanguages[which - 1].second
+                    preferences.edit()
+                        .putString("app_language", appLanguage)
+                        .putBoolean("app_language_manual", true)
+                        .apply()
+                }
                 dialog.dismiss()
                 buildHome()
             }
