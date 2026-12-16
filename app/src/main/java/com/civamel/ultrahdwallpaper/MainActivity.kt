@@ -248,26 +248,32 @@ class MainActivity : Activity() {
         else -> value
     }
     private fun detectDeviceLanguage(): String {
-        val deviceLocale = resources.configuration.locales[0] ?: java.util.Locale.ENGLISH
-        val languageTag = deviceLocale.toLanguageTag()
-        supportedLanguages.firstOrNull { it.second.equals(languageTag, ignoreCase = true) }?.let {
-            return it.second
+        // Read the Android system locale first, then the app configuration as a fallback.
+        // Do not rely on the app's resource default, which can remain English on first launch.
+        val systemLocale = if (Build.VERSION.SDK_INT >= 24) {
+            android.os.LocaleList.getDefault().get(0)
+        } else {
+            java.util.Locale.getDefault()
+        } ?: resources.configuration.locales[0] ?: java.util.Locale.ENGLISH
+        val configuredLocale = resources.configuration.locales[0]
+        val candidates = listOfNotNull(systemLocale, configuredLocale, java.util.Locale.getDefault())
+        for (deviceLocale in candidates) {
+            val language = deviceLocale.language.lowercase(java.util.Locale.ROOT)
+            val country = deviceLocale.country.uppercase(java.util.Locale.ROOT)
+            val regionalCode = when {
+                language == "pt" && country == "BR" -> "pt-BR"
+                language == "es" && country == "PA" -> "es-PA"
+                language == "es" && country == "AR" -> "es-AR"
+                else -> null
+            }
+            if (regionalCode != null && supportedLanguages.any { it.second == regionalCode }) {
+                return regionalCode
+            }
+            supportedLanguages.firstOrNull {
+                it.second.equals(language, ignoreCase = true)
+            }?.second?.let { return it }
         }
-
-        val language = deviceLocale.language.lowercase(java.util.Locale.ROOT)
-        val country = deviceLocale.country.uppercase(java.util.Locale.ROOT)
-        val regionalCode = when {
-            language == "pt" && country == "BR" -> "pt-BR"
-            language == "es" && country == "PA" -> "es-PA"
-            language == "es" && country == "AR" -> "es-AR"
-            else -> null
-        }
-        if (regionalCode != null && supportedLanguages.any { it.second == regionalCode }) {
-            return regionalCode
-        }
-        return supportedLanguages.firstOrNull {
-            it.second.equals(language, ignoreCase = true)
-        }?.second ?: "en"
+        return "en"
     }
 
     private fun showLanguagePicker() {
@@ -331,10 +337,10 @@ class MainActivity : Activity() {
         darkMode = preferences.getBoolean("dark_mode", false)
         val savedLanguage = preferences.getString("app_language", null)
         val validSavedLanguage = savedLanguage?.takeIf { code -> supportedLanguages.any { it.second == code } }
-        // Older builds wrote English as a default. Treat that legacy value as automatic,
-        // while preserving other existing saved choices as manual selections.
-        val legacyManualChoice = validSavedLanguage != null && validSavedLanguage != "en"
-        val manualLanguage = preferences.getBoolean("app_language_manual", legacyManualChoice)
+        // Automatic is the default unless the user explicitly selected a language
+        // through the language picker (which writes app_language_manual=true).
+        // This also corrects stale English defaults left by older app versions.
+        val manualLanguage = preferences.getBoolean("app_language_manual", false)
         appLanguage = if (manualLanguage && validSavedLanguage != null) {
             validSavedLanguage
         } else {
@@ -1184,7 +1190,7 @@ class MainActivity : Activity() {
             popularPanel.addView(tagScroll, LinearLayout.LayoutParams(-1, dp(25)))
             content.addView(popularPanel, LinearLayout.LayoutParams(-1, dp(52)).apply { setMargins(dp(12), dp(1), dp(12), dp(3)) })
         }
-        val sort=TextView(this@MainActivity).apply { text=localized("Filter :")+" "+localized(sortMode)+"   ▾"; textSize=13f; setTextColor(if (darkMode) Color.WHITE else Color.BLACK); setTypeface(typeface, android.graphics.Typeface.BOLD); setPadding(dp(18),dp(1),dp(12),dp(4)); setOnClickListener {
+        val sort=TextView(this@MainActivity).apply { text=localized("Filter :")+" "+localized(sortMode)+"   ▾"; textSize=13f; setTextColor(Color.WHITE); setTypeface(typeface, android.graphics.Typeface.BOLD); setPadding(dp(18),dp(1),dp(12),dp(4)); setOnClickListener {
             val options = arrayOf("Paling populer", "Newest", "A-Z", "Acak").map { localized(it) }.toTypedArray()
             AlertDialog.Builder(this@MainActivity).setTitle(localized("Sort by")).setItems(options) { _, w ->
                 sortMode = listOf("Paling populer", "Newest", "A-Z", "Acak")[w]
@@ -1952,7 +1958,7 @@ class MainActivity : Activity() {
         storeMeta.addView(storeIcon, LinearLayout.LayoutParams(dp(12), dp(12)))
         val metaText = TextView(this@MainActivity).apply {
             textSize = 8.5f
-            setTextColor(if (darkMode) 0xffeeeeee.toInt() else 0xff303036.toInt())
+            setTextColor(0xffffffff.toInt())
             typeface = Typeface.DEFAULT_BOLD
             maxLines = 1
             includeFontPadding = false
@@ -1977,7 +1983,7 @@ class MainActivity : Activity() {
         }
         val description = TextView(this@MainActivity).apply {
             textSize = 10.5f
-            setTextColor(if (darkMode) 0xffc5c5ca.toInt() else 0xff77777d.toInt())
+            setTextColor(0xffeeeeee.toInt())
             maxLines = 3
             ellipsize = android.text.TextUtils.TruncateAt.END
             includeFontPadding = false
