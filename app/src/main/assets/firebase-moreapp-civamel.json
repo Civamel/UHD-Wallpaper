@@ -1,0 +1,28 @@
+{
+  "project_info": {
+    "project_number": "604162520909",
+    "project_id": "moreapp-civamel",
+    "storage_bucket": "moreapp-civamel.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:604162520909:android:799d5eb5d1508ca9bb2904",
+        "android_client_info": {
+          "package_name": "com.civamel.wallpaperalam"
+        }
+      },
+      "api_key": [
+        {
+          "current_key": "AIzaSyBJvukXBDhHbvzRcX6f2WWoan6I6IBLArk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

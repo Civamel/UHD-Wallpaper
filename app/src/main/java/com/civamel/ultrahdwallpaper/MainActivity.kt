@@ -1,6 +1,10 @@
 package com.civamel.ultrahdwallpaper
 
-import android.app.Activity
+import androidx.activity.ComponentActivity
+import androidx.activity.ComponentDialog
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.ViewCompositionStrategy
+import android.graphics.drawable.ColorDrawable
 import android.app.AlertDialog
 import android.app.WallpaperManager
 import android.content.ComponentName
@@ -39,7 +43,7 @@ import com.android.billingclient.api.QueryProductDetailsParams
 import com.android.billingclient.api.BillingFlowParams
 import com.android.billingclient.api.PurchasesUpdatedListener
 
-class MainActivity : Activity() {
+class MainActivity : ComponentActivity() {
     // Add the separately created production AdMob IDs after the account owner provides them.
     // Production IDs supplied by the owner; keep inactive while testing.
     private val PRODUCTION_ADMOB_APP_ID = "ca-app-pub-8497758897094065~8774727457"
@@ -2120,6 +2124,35 @@ class MainActivity : Activity() {
     private fun recommendationMenuLabel(): String =
         recommendationMenuLabels[appLanguage.substringBefore("-")] ?: recommendationMenuLabels["en"]!!
 
+    private fun showMoreAppsDialog() {
+        // ComponentDialog provides lifecycle and saved-state owners to the ComposeView tree.
+        val dialog = ComponentDialog(this@MainActivity)
+        val content = ComposeView(this@MainActivity).apply {
+            setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindow)
+        }
+        dialog.setContentView(content)
+        dialog.setCancelable(true)
+        dialog.setCanceledOnTouchOutside(false)
+        dialog.show()
+
+        dialog.window?.apply {
+            setBackgroundDrawable(ColorDrawable(android.graphics.Color.TRANSPARENT))
+            setDimAmount(0.55f)
+            decorView.setPadding(0, 0, 0, 0)
+            val metrics = resources.displayMetrics
+            val width = minOf((metrics.widthPixels * 0.92f).toInt(), (520f * metrics.density).toInt())
+            val height = (metrics.heightPixels * 0.8856f).toInt()
+            setLayout(width, height)
+        }
+
+        content.setContent {
+            com.civamel.ultrahdwallpaper.MoreAppsSection(
+                languageIndex = 0,
+                onClose = { dialog.dismiss() }
+            )
+        }
+    }
+
     private fun showSettings() {
         adminUiActive = false
         homeScreenActive = false
@@ -2131,7 +2164,7 @@ class MainActivity : Activity() {
         root.addView(createSettingsPromoBanner(), LinearLayout.LayoutParams(-1, dp(96)).apply { bottomMargin = dp(12) })
         listOf(
             "♡" to localized("Favorit"),"◷" to localized("Recently viewed"),"language-dual" to localized("Bahasa Aplikasi"),
-            "⇩" to localized("Unduh"),"share-arrow" to recommendationMenuLabel(),"☆" to localized("Nilai kami"),"cache-modern" to localized("Manage Cache")
+            "⇩" to localized("Unduh"),"share-arrow" to recommendationMenuLabel(),"☆" to localized("Nilai kami"),"more-apps" to localized("More Apps"),"cache-modern" to localized("Manage Cache")
         ).forEach { (glyph,item) ->
             val row = LinearLayout(this@MainActivity).apply {
                 orientation = LinearLayout.HORIZONTAL
@@ -2144,6 +2177,7 @@ class MainActivity : Activity() {
                         glyph == "♡" -> showFavorites()
                         glyph == "◷" -> showRecentlyViewed()
                         glyph == "⇩" -> showDownloads()
+                        glyph == "more-apps" -> showMoreAppsDialog()
                         glyph == "cache-modern" -> showCacheManager()
                         glyph == "share-arrow" -> shareApplication()
                         glyph == "✉" -> sendFeedback()
